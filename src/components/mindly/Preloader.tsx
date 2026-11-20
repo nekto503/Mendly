@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, SplitText } from "@/lib/gsap";
 
 // Прелоадер: счётчик 0→100, слово MINDLY собирается по буквам, «шторка» уходит вверх
+
+// Слово через dangerouslySetInnerHTML — SplitText пересоздаёт узлы, React не должен их отслеживать
+const WORD_HTML = "MINDLY";
+
 export default function Preloader({ onDone }: { onDone: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
@@ -66,9 +70,7 @@ export default function Preloader({ onDone }: { onDone: () => void }) {
   return (
     <div ref={rootRef} className="preloader" role="status" aria-label="Загрузка MINDLY">
       <div>
-        <div ref={wordRef} className="pre-word">
-          MINDLY
-        </div>
+        <div ref={wordRef} className="pre-word" dangerouslySetInnerHTML={{ __html: WORD_HTML }} />
         <p ref={tagRef} className="pre-tag">
           место для твоих мыслей
         </p>

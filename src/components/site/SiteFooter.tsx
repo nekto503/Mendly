@@ -2,18 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import type { PublicUser } from "@/components/notebook/types";
+import type { SiteView } from "./AppShell";
 
-// Подвал: контурный логотип с параллаксом, якорные ссылки, копирайт.
+type Props = {
+  onNav: (v: SiteView) => void;
+  onOpenAuth: (tab: "login" | "register") => void;
+  user: PublicUser | null;
+};
+
+// Подвал: контурное слово с параллаксом, вкладки сайта, копирайт.
 // mt-auto прижимает футер к низу, когда контент короче экрана.
-const LINKS = [
-  { href: "#manifest", label: "Манифест" },
-  { href: "#core", label: "Возможности" },
-  { href: "#tape", label: "Детали" },
-  { href: "#features", label: "Что внутри" },
-  { href: "#finale", label: "Ранний доступ" },
-];
-
-export default function SiteFooter() {
+export default function SiteFooter({ onNav, onOpenAuth, user }: Props) {
   const wordRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,6 +37,13 @@ export default function SiteFooter() {
     return () => mm.revert();
   }, []);
 
+  const links: { label: string; action: () => void }[] = [
+    { label: "Главная", action: () => onNav("home") },
+    { label: "Возможности", action: () => onNav("features") },
+    { label: "Блокнот", action: () => onNav("notebook") },
+    ...(user ? [] : [{ label: "Войти", action: () => onOpenAuth("login") }]),
+  ];
+
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-white/10 bg-deep text-paper">
       <div className="u-container py-16 md:py-20">
@@ -50,16 +57,16 @@ export default function SiteFooter() {
               Все заметки живут в браузере: начинаешь на телефоне — продолжаешь на компьютере.
             </p>
           </div>
-          <nav aria-label="Навигация в подвале" className="flex flex-col gap-3">
-            {LINKS.map((l) => (
-              <a key={l.href} href={l.href} className="footer-link">
+          <nav aria-label="Навигация в подвале" className="flex flex-col items-start gap-3">
+            {links.map((l) => (
+              <button key={l.label} type="button" onClick={l.action} className="footer-link">
                 {l.label}
-              </a>
+              </button>
             ))}
           </nav>
           <div className="flex flex-col gap-3 text-sm text-white/55 md:items-end">
             <span className="font-mono text-xs uppercase tracking-[0.24em] text-white/45">hello@mindly.app</span>
-            <span>Запуск — этой зимой</span>
+            <span>открой вкладку — и пиши</span>
           </div>
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45">

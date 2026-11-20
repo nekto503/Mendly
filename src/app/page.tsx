@@ -1,6 +1,7 @@
-import MindlyExperience from "@/components/mindly/MindlyExperience";
+import AppShell from "@/components/site/AppShell";
 
-// MINDLY — иммерсивный скроллителлинг: весь нарратив живёт на единственном маршруте «/»
+// MINDLY — весь продукт живёт на единственном маршруте «/»:
+// вкладки сайта (Главная / Возможности / Блокнот) переключаются на клиенте
 export default function Page() {
-  return <MindlyExperience />;
+  return <AppShell />;
 }

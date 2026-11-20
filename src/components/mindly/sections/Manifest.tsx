@@ -4,6 +4,13 @@ import { useEffect, useRef } from "react";
 import { gsap, SplitText } from "@/lib/gsap";
 
 // МАНИФЕСТ: слова затемнены и «зажигаются» по одному по мере скролла (scrub)
+
+// Текст с акцентами — через dangerouslySetInnerHTML: SplitText пересоздаёт узлы,
+// React не должен отслеживать детей, чтобы размонтирование не падало
+const MANIFEST_HTML =
+  "Твои <em>мысли</em>, <em>идеи</em> и <em>моменты</em> жизни — в одном месте. Записывай, сохраняй и " +
+  "возвращайся к тому, что действительно <em>важно</em>.";
+
 export default function Manifest() {
   const secRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -38,10 +45,7 @@ export default function Manifest() {
         <h2 className="section-label">
           <span className="idx">01</span>манифест
         </h2>
-        <p ref={textRef} className="manifest-text">
-          Твои <em>мысли</em>, <em>идеи</em> и <em>моменты</em> жизни — в одном месте. Записывай, сохраняй и
-          возвращайся к тому, что действительно <em>важно</em>.
-        </p>
+        <p ref={textRef} className="manifest-text" dangerouslySetInnerHTML={{ __html: MANIFEST_HTML }} />
         <div className="manifest-foot">
           <p>
             MINDLY не спорит с потоком сознания: только ты, текст и тишина вокруг. Всё остальное — синхронизация,

@@ -48,6 +48,17 @@ function centerIn(el: HTMLElement, ancestor: HTMLElement) {
 // ЯДРО СКРОЛЛИТЕЛЛИНГА: закреплённая сцена на ~300vh. Визуал перестраивается скроллом:
 // заметка перелетает с телефона в окно, markdown «рендерится», всплывают вложения,
 // затем подсвечиваются вкладки-папки и выезжает PDF — картина собирается целиком.
+
+// Перед удалением секции React'ом нужно вернуть её из pin-spacer в исходного родителя:
+// ScrollTrigger оборачивает секцию в див-обёртку, и removeChild у React падает.
+function unwrapPin(sec: HTMLElement) {
+  const spacer = sec.parentElement;
+  if (spacer && spacer.classList.contains("pin-spacer")) {
+    const parent = spacer.parentElement;
+    if (parent) parent.insertBefore(sec, spacer);
+    spacer.remove();
+  }
+}
 export default function CoreScene() {
   const secRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -177,10 +188,15 @@ export default function CoreScene() {
         ent.kill();
         sec.classList.remove("is-full");
         sec.classList.remove("phase-4");
+        unwrapPin(sec);
       };
     });
 
-    return () => mm.revert();
+    return () => {
+      mm.revert();
+      // Двойная гарантия: после полного отката GSAP секция обязана вернуться в родителя React
+      if (secRef.current) unwrapPin(secRef.current);
+    };
   }, []);
 
   return (

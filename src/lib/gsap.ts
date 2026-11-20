@@ -5,6 +5,8 @@ import { SplitText } from "gsap/SplitText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText);
+  // Отладочный доступ к триггерам из консоли браузера
+  (window as unknown as { ScrollTrigger: typeof ScrollTrigger }).ScrollTrigger = ScrollTrigger;
 }
 
 export { gsap, ScrollTrigger, SplitText };

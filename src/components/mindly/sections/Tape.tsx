@@ -1,10 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { gsap } from "@/lib/gsap";
 import { IconArrowDown, IconMonitor, IconGithub, IconMarkdown, IconFile } from "../icons";
 
 // Горизонтальная лента: секция пинится, трек уезжает по x, внутри панелей — параллакс
+
+// Возврат секции из pin-spacer до удаления React'ом (см. CoreScene.unwrapPin)
+function unwrapPin(sec: HTMLElement) {
+  const spacer = sec.parentElement;
+  if (spacer && spacer.classList.contains("pin-spacer")) {
+    const parent = spacer.parentElement;
+    if (parent) parent.insertBefore(sec, spacer);
+    spacer.remove();
+  }
+}
 const PANELS = [
   {
     n: "01",
@@ -109,10 +120,15 @@ export default function Tape() {
           t.scrollTrigger?.kill();
           t.kill();
         });
+        unwrapPin(sec);
       };
     });
 
-    return () => mm.revert();
+    return () => {
+      mm.revert();
+      // Двойная гарантия возврата секции в родителя React после отката GSAP
+      if (secRef.current) unwrapPin(secRef.current);
+    };
   }, []);
 
   return (
@@ -156,6 +172,24 @@ export default function Tape() {
               </div>
             </article>
           ))}
+
+          {/* Финальный кадр ленты: цветное стекло — разные мысли, один блокнот */}
+          <article className="tape-panel tape-panel-media relative shrink-0 overflow-hidden">
+            <Image
+              src="/images/glass.jpg"
+              alt="Цветные стеклянные формы — разные мысли в одном блокноте"
+              fill
+              sizes="(max-width: 767px) 100vw, 44vw"
+              className="object-cover"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.85)] via-[rgba(4,21,28,0.15)] to-transparent"
+              aria-hidden="true"
+            />
+            <p className="absolute bottom-8 left-8 z-10 font-mono text-[11px] uppercase tracking-[0.26em] text-white/85">
+              разные мысли — один блокнот
+            </p>
+          </article>
         </div>
       </div>
     </section>

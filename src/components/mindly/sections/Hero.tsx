@@ -1,18 +1,33 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { gsap, SplitText } from "@/lib/gsap";
 import MagneticButton from "../MagneticButton";
 import { IconSpark, IconArrowDown } from "../icons";
+import type { PublicUser } from "@/components/notebook/types";
 
-// HERO: гигантский заголовок собирается по буквам, фон — параллакс и «дыхание» свечений
-export default function Hero({ start }: { start: boolean }) {
+type Props = {
+  start: boolean;
+  user: PublicUser | null;
+  onNotebook: () => void;
+  onFeatures: () => void;
+};
+
+// Заголовок рендерится через dangerouslySetInnerHTML: SplitText пересоздаёт дочерние узлы,
+// и React не должен отслеживать их, иначе при размонтировании вкладки removeChild падает
+const TITLE_HTML = "MINDLY — место<br/>для <span>твоих</span> <em>мыслей</em>";
+
+// HERO: гигантский заголовок собирается по буквам, справа — фото-карточка
+// с «дыханием» и параллаксом; фон — контурное слово и свечения
+export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
   const secRef = useRef<HTMLElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
   const overRef = useRef<HTMLParagraphElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subRef = useRef<HTMLParagraphElement>(null);
   const actRef = useRef<HTMLDivElement>(null);
+  const mediaRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const startedRef = useRef(false);
@@ -32,13 +47,17 @@ export default function Hero({ start }: { start: boolean }) {
       // Заголовок: буквы поднимаются из «тумана» (без mask — чтобы не резать кириллические «й» и «ы»)
       const split = new SplitText(titleRef.current!, { type: "chars" });
       gsap.set(split.chars, { yPercent: 120, autoAlpha: 0 });
-      gsap.set([overRef.current, subRef.current, actRef.current, hintRef.current], { autoAlpha: 0, y: 30 });
+      gsap.set([overRef.current, subRef.current, actRef.current, hintRef.current, mediaRef.current], {
+        autoAlpha: 0,
+        y: 30,
+      });
 
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
       tl.to(split.chars, { yPercent: 0, autoAlpha: 1, duration: 1.05, stagger: 0.035 }, 0)
         .to(overRef.current, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.3)
         .to(subRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.6)
         .to(actRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.72)
+        .to(mediaRef.current, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.5)
         .to(hintRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.95);
       tlRef.current = tl;
       if (startedRef.current) tl.play();
@@ -48,6 +67,20 @@ export default function Hero({ start }: { start: boolean }) {
         yPercent: 24,
         ease: "none",
         scrollTrigger: { trigger: sec, start: "top top", end: "bottom top", scrub: true },
+      });
+
+      // Параллакс фото-карточки + мягкое «дыхание»
+      const mediaPar = gsap.to(mediaRef.current, {
+        yPercent: -6,
+        ease: "none",
+        scrollTrigger: { trigger: sec, start: "top top", end: "bottom top", scrub: true },
+      });
+      const breathe = gsap.to(mediaRef.current, {
+        scale: 1.015,
+        duration: 6,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
       });
 
       // Мягкие переливы свечений
@@ -62,6 +95,9 @@ export default function Hero({ start }: { start: boolean }) {
         tl.kill();
         par.scrollTrigger?.kill();
         par.kill();
+        mediaPar.scrollTrigger?.kill();
+        mediaPar.kill();
+        breathe.kill();
         glows.forEach((g) => g.kill());
         tlRef.current = null;
       };
@@ -73,37 +109,82 @@ export default function Hero({ start }: { start: boolean }) {
     <section
       ref={secRef}
       id="hero"
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-paper pb-24 pt-28"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-paper pb-16 pt-28 md:pb-24"
     >
       <div className="hero-glow hero-glow-a" aria-hidden="true" />
       <div className="hero-glow hero-glow-b" aria-hidden="true" />
       <div ref={wordRef} className="hero-word" aria-hidden="true">
         MINDLY
       </div>
-      <div className="u-container relative z-10">
-        <p ref={overRef} className="hero-overline">
-          <IconSpark />
-          заметки, которые всегда с тобой — в браузере
-        </p>
-        <h1 ref={titleRef} className="hero-title">
-          Место для
-          <br />
-          <span>твоих</span> <em>мыслей</em>
-        </h1>
-        <p ref={subRef} className="hero-sub">
-          MINDLY — блокнот, который живёт в браузере. Записывай на телефоне, открывай на компьютере: мысли
-          синхронизируются сами, а ты просто пишешь.
-        </p>
-        <div ref={actRef} className="hero-actions">
-          <MagneticButton href="#finale" className="btn btn-primary" ariaLabel="Перейти к раннему доступу">
-            Начать писать
-          </MagneticButton>
-          <MagneticButton href="#core" className="btn btn-ghost" ariaLabel="Посмотреть, как это работает">
-            Как это работает
-            <IconArrowDown className="h-4 w-4" />
-          </MagneticButton>
+
+      <div className="u-container relative z-10 mt-6 grid items-center gap-12 lg:mt-0 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+        <div>
+          <p ref={overRef} className="hero-overline">
+            <IconSpark />
+            заметки, которые всегда с тобой — в браузере
+          </p>
+          <h1 ref={titleRef} className="hero-title" dangerouslySetInnerHTML={{ __html: TITLE_HTML }} />
+          <p ref={subRef} className="hero-sub">
+            Блокнот, который живёт в браузере. Записывай на телефоне, открывай на компьютере: мысли
+            синхронизируются сами, а ты просто пишешь.
+          </p>
+          <div ref={actRef} className="hero-actions">
+            <MagneticButton
+              type="button"
+              className="btn btn-primary"
+              ariaLabel="Открыть блокнот"
+              onClick={onNotebook}
+            >
+              {user ? "Продолжить в блокноте" : "Открыть блокнот"}
+            </MagneticButton>
+            <MagneticButton
+              type="button"
+              className="btn btn-ghost"
+              ariaLabel="Посмотреть, как это работает"
+              onClick={onFeatures}
+            >
+              Как это работает
+              <IconArrowDown className="h-4 w-4" />
+            </MagneticButton>
+          </div>
+        </div>
+
+        {/* Фото-карточка: мир заметок MINDLY */}
+        <div ref={mediaRef} className="hero-media-wrap">
+          <div className="hero-media relative h-60 w-full overflow-hidden rounded-[26px] border border-[rgba(10,33,41,0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)] sm:h-72 lg:h-[58vh]">
+            <Image
+              src="/images/hero-spike.jpg"
+              alt="Розовые волны — визуальный образ заметок MINDLY"
+              fill
+              priority
+              sizes="(max-width: 1023px) 100vw, 44vw"
+              className="object-cover"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.45)] via-transparent to-[rgba(4,21,28,0.08)]"
+              aria-hidden="true"
+            />
+            {/* Стеклянные чипы поверх фото */}
+            <div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2">
+              {["синхронизация", "markdown", "вкладки", "pdf"].map((chip, i) => (
+                <span
+                  key={chip}
+                  className="hero-chip"
+                  style={{ animationDelay: `${i * 1.4}s` }}
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+            <span className="hero-media-badge" aria-hidden="true">
+              <i />
+              Mindly
+            </span>
+          </div>
+          <div className="hero-media-glow" aria-hidden="true" />
         </div>
       </div>
+
       <div ref={hintRef} className="hero-hint" aria-hidden="true">
         <span>скролль</span>
         <span className="hint-line" />

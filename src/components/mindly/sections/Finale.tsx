@@ -1,34 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { gsap } from "@/lib/gsap";
-import { toast } from "sonner";
 import MagneticButton from "../MagneticButton";
-import { IconCheck } from "../icons";
+import type { PublicUser } from "@/components/notebook/types";
 
-// Русские склонения для счётчика людей в списке
-function pluralPeople(n: number) {
-  const d10 = n % 10;
-  const d100 = n % 100;
-  if (d10 === 1 && d100 !== 11) return "человек";
-  if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return "человека";
-  return "человек";
-}
+type Props = {
+  user: PublicUser | null;
+  onNotebook: () => void;
+  onOpenAuth: () => void;
+};
 
-// ФИНАЛ + CTA: свечение усиливается, магнитная форма раннего доступа (POST /api/waitlist)
-export default function Finale() {
+// ФИНАЛ: цветочный «горизонт» с параллаксом, большой призыв и кнопка в блокнот
+export default function Finale({ user, onNotebook, onOpenAuth }: Props) {
   const secRef = useRef<HTMLElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const [count, setCount] = useState<number | null>(null);
-
-  // Живой счётчик списка ожидания
-  useEffect(() => {
-    fetch("/api/waitlist")
-      .then((r) => r.json())
-      .then((d) => setCount(typeof d?.count === "number" ? d.count : null))
-      .catch(() => {});
-  }, []);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sec = secRef.current;
@@ -39,10 +26,19 @@ export default function Finale() {
         scrollTrigger: { trigger: sec, start: "top 65%", once: true },
         defaults: { ease: "expo.out" },
       });
-      tl.from(".ft-line", { y: 70, autoAlpha: 0, stagger: 0.16, duration: 1.1 })
-        .from(".finale-sub", { y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0.35)
-        .from(".finale-form-wrap", { y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0.5);
-      // Свечение фона медленно «дышит» и усиливается к финалу
+      tl.from(".ft-banner", { y: 90, autoAlpha: 0, duration: 1.2 })
+        .from(".ft-line", { y: 70, autoAlpha: 0, stagger: 0.16, duration: 1.1 }, 0.3)
+        .from(".finale-sub", { y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0.6)
+        .from(".finale-actions", { y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0.75);
+
+      // Параллакс внутри баннера: кадр «дышит» при скролле
+      const par = gsap.to(bannerRef.current, {
+        yPercent: 14,
+        ease: "none",
+        scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: true },
+      });
+
+      // Свечение фона медленно «дышит»
       const glows = gsap.utils
         .toArray<HTMLElement>(".finale-glow, .finale-glow-b", sec)
         .map((g, i) =>
@@ -51,90 +47,78 @@ export default function Finale() {
       return () => {
         tl.scrollTrigger?.kill();
         tl.kill();
+        par.scrollTrigger?.kill();
+        par.kill();
         glows.forEach((g) => g.kill());
       };
     });
     return () => mm.revert();
   }, []);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const email = inputRef.current?.value.trim() ?? "";
-    if (!email) return;
-    setStatus("sending");
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (res.ok && data?.ok) {
-        setStatus("done");
-        toast.success(data.already ? "Ты уже в списке раннего доступа" : "Ты в списке раннего доступа");
-        setCount((c) => (typeof c === "number" && !data.already ? c + 1 : c));
-      } else {
-        setStatus("idle");
-        toast.error(data?.error ?? "Что-то пошло не так — попробуй ещё раз");
-      }
-    } catch {
-      setStatus("idle");
-      toast.error("Нет связи с сервером — попробуй ещё раз");
-    }
-  };
-
   return (
-    <section ref={secRef} id="finale" className="relative overflow-hidden bg-deep py-[20vh] text-paper">
+    <section ref={secRef} id="finale" className="relative overflow-hidden bg-deep py-[16vh] text-paper md:py-[20vh]">
       <div className="finale-glow" aria-hidden="true" />
       <div className="finale-glow-b" aria-hidden="true" />
       <div className="u-container relative z-10 flex flex-col items-center text-center">
         <h2 className="section-label">
-          <span className="idx">06</span>ранний доступ
+          <span className="idx">06</span>финал — и начало
         </h2>
-        <h3 className="finale-title mt-10">
+
+        {/* Цветочный горизонт: кадр, который подтягивается скроллом */}
+        <div
+          className="ft-banner relative mt-12 w-full max-w-[880px] overflow-hidden rounded-[24px] border border-white/10"
+          aria-hidden="true"
+        >
+          <div className="relative aspect-[21/9] w-full overflow-hidden">
+            <div ref={bannerRef} className="absolute -inset-y-[14%] inset-x-0">
+              <Image
+                src="/images/flowers.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 1023px) 100vw, 880px"
+                className="object-cover"
+              />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.55)] via-transparent to-transparent" />
+          </div>
+          <p className="absolute bottom-5 left-6 font-mono text-[10px] uppercase tracking-[0.28em] text-white/70">
+            утро · кофе · одна открытая вкладка
+          </p>
+        </div>
+
+        <h3 className="finale-title mt-14">
           <span className="ft-line block">Твои мысли заслуживают</span>
           <span className="ft-line block">
             <em>одного места</em>
           </span>
         </h3>
         <p className="finale-sub">
-          Ранний доступ открываем по очереди, без спешки. Оставь почту — напишем первыми, как только двери
-          распахнутся.
+          MINDLY уже открыт для всех: регистрация занимает полминуты, заметки живут в браузере и
+          следуют за тобой между телефоном и компьютером.
         </p>
-        <div className="finale-form-wrap w-full max-w-[560px]">
-          {status === "done" ? (
-            <div className="done-card text-left">
-              <IconCheck className="mt-1 h-5 w-5 shrink-0 text-flame" />
-              <div>
-                <p className="font-semibold">Ты в списке раннего доступа</p>
-                <p className="mt-1 text-sm opacity-65">
-                  Письмо придёт до запуска. А до тех пор — тишина, как и положено месту для мыслей.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <form className="waitlist-form" onSubmit={submit}>
-              <input
-                ref={inputRef}
-                type="email"
-                required
-                className="field"
-                placeholder="твоя@почта.ru"
-                aria-label="Электронная почта для раннего доступа"
-              />
-              <MagneticButton type="submit" disabled={status === "sending"} className="btn btn-flame">
-                {status === "sending" ? "Отправляю…" : "Занять место"}
-              </MagneticButton>
-            </form>
+        <div className="finale-actions mt-10 flex flex-wrap items-center justify-center gap-4">
+          <MagneticButton
+            type="button"
+            className="btn btn-flame"
+            ariaLabel="Открыть блокнот"
+            onClick={onNotebook}
+          >
+            {user ? "Продолжить в блокноте" : "Открыть блокнот"}
+          </MagneticButton>
+          {!user && (
+            <MagneticButton
+              type="button"
+              className="btn btn-ghost-inv"
+              ariaLabel="Создать аккаунт"
+              onClick={onOpenAuth}
+            >
+              Создать аккаунт
+            </MagneticButton>
           )}
-          <p className="waitlist-count" aria-live="polite">
-            {count === null
-              ? "список только открылся"
-              : count > 0
-                ? `уже в списке: ${count} ${pluralPeople(count)}`
-                : "будешь первым — список только открылся"}
-          </p>
         </div>
+        <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.26em] text-white/40">
+          почта · google · github — вход без установки приложений
+        </p>
       </div>
     </section>
   );

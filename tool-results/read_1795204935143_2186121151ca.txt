@@ -1,0 +1,1488 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→@theme inline {
+     7→  --color-background: var(--background);
+     8→  --color-foreground: var(--foreground);
+     9→  --font-sans: var(--font-geist-sans);
+    10→  --font-mono: var(--font-geist-mono);
+    11→  --color-sidebar-ring: var(--sidebar-ring);
+    12→  --color-sidebar-border: var(--sidebar-border);
+    13→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    14→  --color-sidebar-accent: var(--sidebar-accent);
+    15→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    16→  --color-sidebar-primary: var(--sidebar-primary);
+    17→  --color-sidebar-foreground: var(--sidebar-foreground);
+    18→  --color-sidebar: var(--sidebar);
+    19→  --color-chart-5: var(--chart-5);
+    20→  --color-chart-4: var(--chart-4);
+    21→  --color-chart-3: var(--chart-3);
+    22→  --color-chart-2: var(--chart-2);
+    23→  --color-chart-1: var(--chart-1);
+    24→  --color-ring: var(--ring);
+    25→  --color-input: var(--input);
+    26→  --color-border: var(--border);
+    27→  --color-destructive: var(--destructive);
+    28→  --color-accent-foreground: var(--accent-foreground);
+    29→  --color-accent: var(--accent);
+    30→  --color-muted-foreground: var(--muted-foreground);
+    31→  --color-muted: var(--muted);
+    32→  --color-secondary-foreground: var(--secondary-foreground);
+    33→  --color-secondary: var(--secondary);
+    34→  --color-primary-foreground: var(--primary-foreground);
+    35→  --color-primary: var(--primary);
+    36→  --color-popover-foreground: var(--popover-foreground);
+    37→  --color-popover: var(--popover);
+    38→  --color-card-foreground: var(--card-foreground);
+    39→  --color-card: var(--card);
+    40→  --radius-sm: calc(var(--radius) - 4px);
+    41→  --radius-md: calc(var(--radius) - 2px);
+    42→  --radius-lg: var(--radius);
+    43→  --radius-xl: calc(var(--radius) + 4px);
+    44→}
+    45→
+    46→:root {
+    47→  --radius: 0.625rem;
+    48→  --background: oklch(1 0 0);
+    49→  --foreground: oklch(0.145 0 0);
+    50→  --card: oklch(1 0 0);
+    51→  --card-foreground: oklch(0.145 0 0);
+    52→  --popover: oklch(1 0 0);
+    53→  --popover-foreground: oklch(0.145 0 0);
+    54→  --primary: oklch(0.205 0 0);
+    55→  --primary-foreground: oklch(0.985 0 0);
+    56→  --secondary: oklch(0.97 0 0);
+    57→  --secondary-foreground: oklch(0.205 0 0);
+    58→  --muted: oklch(0.97 0 0);
+    59→  --muted-foreground: oklch(0.556 0 0);
+    60→  --accent: oklch(0.97 0 0);
+    61→  --accent-foreground: oklch(0.205 0 0);
+    62→  --destructive: oklch(0.577 0.245 27.325);
+    63→  --border: oklch(0.922 0 0);
+    64→  --input: oklch(0.922 0 0);
+    65→  --ring: oklch(0.708 0 0);
+    66→  --chart-1: oklch(0.646 0.222 41.116);
+    67→  --chart-2: oklch(0.6 0.118 184.704);
+    68→  --chart-3: oklch(0.398 0.07 227.392);
+    69→  --chart-4: oklch(0.828 0.189 84.429);
+    70→  --chart-5: oklch(0.769 0.188 70.08);
+    71→  --sidebar: oklch(0.985 0 0);
+    72→  --sidebar-foreground: oklch(0.145 0 0);
+    73→  --sidebar-primary: oklch(0.205 0 0);
+    74→  --sidebar-primary-foreground: oklch(0.985 0 0);
+    75→  --sidebar-accent: oklch(0.97 0 0);
+    76→  --sidebar-accent-foreground: oklch(0.205 0 0);
+    77→  --sidebar-border: oklch(0.922 0 0);
+    78→  --sidebar-ring: oklch(0.708 0 0);
+    79→}
+    80→
+    81→.dark {
+    82→  --background: oklch(0.145 0 0);
+    83→  --foreground: oklch(0.985 0 0);
+    84→  --card: oklch(0.205 0 0);
+    85→  --card-foreground: oklch(0.985 0 0);
+    86→  --popover: oklch(0.205 0 0);
+    87→  --popover-foreground: oklch(0.985 0 0);
+    88→  --primary: oklch(0.922 0 0);
+    89→  --primary-foreground: oklch(0.205 0 0);
+    90→  --secondary: oklch(0.269 0 0);
+    91→  --secondary-foreground: oklch(0.985 0 0);
+    92→  --muted: oklch(0.269 0 0);
+    93→  --muted-foreground: oklch(0.708 0 0);
+    94→  --accent: oklch(0.269 0 0);
+    95→  --accent-foreground: oklch(0.985 0 0);
+    96→  --destructive: oklch(0.704 0.191 22.216);
+    97→  --border: oklch(1 0 0 / 10%);
+    98→  --input: oklch(1 0 0 / 15%);
+    99→  --ring: oklch(0.556 0 0);
+   100→  --chart-1: oklch(0.488 0.243 264.376);
+   101→  --chart-2: oklch(0.696 0.17 162.48);
+   102→  --chart-3: oklch(0.769 0.188 70.08);
+   103→  --chart-4: oklch(0.627 0.265 303.9);
+   104→  --chart-5: oklch(0.645 0.246 16.439);
+   105→  --sidebar: oklch(0.205 0 0);
+   106→  --sidebar-foreground: oklch(0.985 0 0);
+   107→  --sidebar-primary: oklch(0.488 0.243 264.376);
+   108→  --sidebar-primary-foreground: oklch(0.985 0 0);
+   109→  --sidebar-accent: oklch(0.269 0 0);
+   110→  --sidebar-accent-foreground: oklch(0.985 0 0);
+   111→  --sidebar-border: oklch(1 0 0 / 10%);
+   112→  --sidebar-ring: oklch(0.556 0 0);
+   113→}
+   114→
+   115→@layer base {
+   116→  * {
+   117→    @apply border-border outline-ring/50;
+   118→  }
+   119→  body {
+   120→    @apply bg-background text-foreground;
+   121→  }
+   122→}
+   123→
+   124→/* ============================================================
+   125→   MINDLY — дизайн-система «люкс»
+   126→   Палитра: #0593C6 (tide) · #FCFFFF (paper) · #DB3996 (flame, акцент)
+   127→   Шрифты: Playfair Display + Inter + JetBrains Mono (гайд ui-ux-pro-max)
+   128→   ============================================================ */
+   129→@theme inline {
+   130→  --color-paper: #fcffff;
+   131→  --color-ink: #0a2129;
+   132→  --color-deep: #04151c;
+   133→  --color-deep2: #072531;
+   134→  --color-flame: #db3996;
+   135→  --color-tide: #0593c6;
+   136→  --font-display: var(--font-playfair);
+   137→  --font-mono: var(--font-jbmono);
+   138→  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+   139→}
+   140→
+   141→:root {
+   142→  --flame: #db3996;
+   143→  --tide: #0593c6;
+   144→  --ink: #0a2129;
+   145→  --paper: #fcffff;
+   146→  --deep: #04151c;
+   147→  --line: rgba(10, 33, 41, 0.14);
+   148→  --line-inv: rgba(252, 255, 255, 0.14);
+   149→}
+   150→
+   151→html {
+   152→  scroll-behavior: auto;
+   153→  scrollbar-width: thin;
+   154→  scrollbar-color: rgba(10, 33, 41, 0.35) transparent;
+   155→}
+   156→html::-webkit-scrollbar {
+   157→  width: 8px;
+   158→}
+   159→html::-webkit-scrollbar-thumb {
+   160→  background: rgba(10, 33, 41, 0.3);
+   161→  border-radius: 99px;
+   162→}
+   163→html::-webkit-scrollbar-track {
+   164→  background: transparent;
+   165→}
+   166→
+   167→/* Никакого горизонтального overflow */
+   168→html,
+   169→body {
+   170→  overflow-x: clip;
+   171→}
+   172→
+   173→body {
+   174→  background: var(--paper);
+   175→  color: var(--ink);
+   176→  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+   177→}
+   178→
+   179→::selection {
+   180→  background: var(--flame);
+   181→  color: #fff;
+   182→}
+   183→
+   184→:focus-visible {
+   185→  outline: 2px solid var(--flame);
+   186→  outline-offset: 3px;
+   187→  border-radius: 6px;
+   188→}
+   189→
+   190→/* Скролл заблокирован на время прелоадера */
+   191→html.lock-scroll {
+   192→  overflow: hidden;
+   193→}
+   194→
+   195→/* Общий контейнер: центральная колонка 1200–1400px */
+   196→.u-container {
+   197→  width: 100%;
+   198→  max-width: 1400px;
+   199→  margin-inline: auto;
+   200→  padding-inline: clamp(20px, 4vw, 40px);
+   201→}
+   202→
+   203→/* Фальшивая «строка текста» для макетных композиций */
+   204→.fakeline {
+   205→  display: block;
+   206→  height: 6px;
+   207→  border-radius: 99px;
+   208→  background: color-mix(in srgb, currentColor 22%, transparent);
+   209→  flex-shrink: 0;
+   210→}
+   211→
+   212→/* --- зерно плёнки поверх фона --- */
+   213→.noise {
+   214→  position: fixed;
+   215→  inset: 0;
+   216→  z-index: 92;
+   217→  pointer-events: none;
+   218→  opacity: 0.05;
+   219→  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+   220→}
+   221→
+   222→/* --- прогресс-бар скролла: 2px линия акцента --- */
+   223→.progress-line {
+   224→  position: fixed;
+   225→  top: 0;
+   226→  left: 0;
+   227→  right: 0;
+   228→  height: 2px;
+   229→  z-index: 80;
+   230→  background: rgba(10, 33, 41, 0.06);
+   231→  pointer-events: none;
+   232→}
+   233→.progress-line > span {
+   234→  display: block;
+   235→  height: 100%;
+   236→  width: 100%;
+   237→  background: var(--flame);
+   238→  transform: scaleX(0);
+   239→  transform-origin: left;
+   240→}
+   241→
+   242→/* --- кастомный курсор: точка + догоняющее кольцо (только точные указатели) --- */
+   243→.has-cursor,
+   244→.has-cursor a,
+   245→.has-cursor button,
+   246→.has-cursor input,
+   247→.has-cursor label {
+   248→  cursor: none;
+   249→}
+   250→.cursor-dot,
+   251→.cursor-ring {
+   252→  position: fixed;
+   253→  top: 0;
+   254→  left: 0;
+   255→  z-index: 100;
+   256→  pointer-events: none;
+   257→  mix-blend-mode: difference;
+   258→  will-change: transform;
+   259→}
+   260→.cursor-dot {
+   261→  width: 8px;
+   262→  height: 8px;
+   263→  margin: -4px 0 0 -4px;
+   264→  border-radius: 999px;
+   265→  background: #fff;
+   266→}
+   267→.cursor-ring {
+   268→  width: 34px;
+   269→  height: 34px;
+   270→  margin: -17px 0 0 -17px;
+   271→  border-radius: 999px;
+   272→  border: 1.5px solid rgba(255, 255, 255, 0.9);
+   273→}
+   274→
+   275→/* --- прелоадер: счётчик 0→100 + шторка --- */
+   276→.preloader {
+   277→  position: fixed;
+   278→  inset: 0;
+   279→  z-index: 90;
+   280→  background: var(--deep);
+   281→  color: var(--paper);
+   282→  display: flex;
+   283→  flex-direction: column;
+   284→  justify-content: space-between;
+   285→  padding: clamp(24px, 5vw, 64px);
+   286→  will-change: transform;
+   287→}
+   288→.pre-word {
+   289→  font-family: var(--font-playfair);
+   290→  font-weight: 600;
+   291→  font-size: clamp(3rem, 11vw, 8rem);
+   292→  line-height: 1;
+   293→  letter-spacing: 0.12em;
+   294→}
+   295→.pre-tag {
+   296→  margin-top: 14px;
+   297→  font-family: var(--font-jbmono);
+   298→  text-transform: uppercase;
+   299→  letter-spacing: 0.34em;
+   300→  font-size: 11px;
+   301→  color: rgba(252, 255, 255, 0.5);
+   302→}
+   303→.pre-bottom {
+   304→  display: flex;
+   305→  align-items: flex-end;
+   306→  gap: clamp(16px, 4vw, 48px);
+   307→}
+   308→.pre-num {
+   309→  font-family: var(--font-playfair);
+   310→  font-size: clamp(3.5rem, 10vw, 7.5rem);
+   311→  line-height: 0.85;
+   312→  color: var(--flame);
+   313→  font-variant-numeric: tabular-nums;
+   314→  min-width: 2.4ch;
+   315→}
+   316→.pre-line {
+   317→  position: relative;
+   318→  flex: 1;
+   319→  height: 1px;
+   320→  background: rgba(252, 255, 255, 0.16);
+   321→}
+   322→.pre-line > span {
+   323→  position: absolute;
+   324→  inset: 0;
+   325→  display: block;
+   326→  background: var(--flame);
+   327→  transform: scaleX(0);
+   328→  transform-origin: left;
+   329→}
+   330→.pre-note {
+   331→  font-family: var(--font-jbmono);
+   332→  font-size: 11px;
+   333→  text-transform: uppercase;
+   334→  letter-spacing: 0.28em;
+   335→  color: rgba(252, 255, 255, 0.4);
+   336→}
+   337→@media (prefers-reduced-motion: reduce) {
+   338→  .preloader {
+   339→    display: none;
+   340→  }
+   341→}
+   342→
+   343→/* --- шапка: прозрачная на hero, после скролла — blur-подложка --- */
+   344→.site-header {
+   345→  position: fixed;
+   346→  inset-inline: 0;
+   347→  top: 0;
+   348→  z-index: 70;
+   349→  color: var(--ink);
+   350→  border-bottom: 1px solid transparent;
+   351→  transition:
+   352→    background-color 0.45s ease,
+   353→    color 0.45s ease,
+   354→    border-color 0.45s ease;
+   355→}
+   356→.site-header.is-scrolled {
+   357→  background: rgba(4, 21, 28, 0.55);
+   358→  -webkit-backdrop-filter: blur(16px);
+   359→  backdrop-filter: blur(16px);
+   360→  color: var(--paper);
+   361→  border-bottom-color: var(--line-inv);
+   362→}
+   363→.nav-link {
+   364→  font-family: var(--font-jbmono);
+   365→  font-size: 11px;
+   366→  text-transform: uppercase;
+   367→  letter-spacing: 0.24em;
+   368→  opacity: 0.75;
+   369→  transition:
+   370→    opacity 0.3s ease,
+   371→    color 0.3s ease;
+   372→}
+   373→.nav-link:hover {
+   374→  opacity: 1;
+   375→  color: var(--flame);
+   376→}
+   377→.logo {
+   378→  font-family: var(--font-playfair);
+   379→  font-weight: 700;
+   380→  font-size: 22px;
+   381→  letter-spacing: 0.18em;
+   382→  display: inline-flex;
+   383→  align-items: baseline;
+   384→  gap: 6px;
+   385→}
+   386→.logo-dot {
+   387→  width: 7px;
+   388→  height: 7px;
+   389→  border-radius: 999px;
+   390→  background: var(--flame);
+   391→  display: inline-block;
+   392→}
+   393→
+   394→/* --- кнопки: pill, hover — заливка акцентом --- */
+   395→.btn {
+   396→  display: inline-flex;
+   397→  align-items: center;
+   398→  justify-content: center;
+   399→  gap: 10px;
+   400→  border-radius: 999px;
+   401→  padding: 16px 30px;
+   402→  font-size: 15px;
+   403→  font-weight: 600;
+   404→  line-height: 1;
+   405→  will-change: transform;
+   406→  transition:
+   407→    background-color 0.35s ease,
+   408→    color 0.35s ease,
+   409→    border-color 0.35s ease,
+   410→    box-shadow 0.35s ease,
+   411→    opacity 0.35s ease;
+   412→}
+   413→.btn-primary {
+   414→  background: var(--ink);
+   415→  color: var(--paper);
+   416→}
+   417→.btn-primary:hover {
+   418→  background: var(--flame);
+   419→  box-shadow: 0 14px 44px -14px rgba(219, 57, 150, 0.6);
+   420→}
+   421→.btn-ghost {
+   422→  border: 1px solid rgba(10, 33, 41, 0.28);
+   423→  color: var(--ink);
+   424→}
+   425→.btn-ghost:hover {
+   426→  border-color: var(--ink);
+   427→  background: rgba(10, 33, 41, 0.05);
+   428→}
+   429→.btn-flame {
+   430→  background: var(--flame);
+   431→  color: #fff;
+   432→  padding: 18px 32px;
+   433→}
+   434→.btn-flame:hover {
+   435→  background: #c92e86;
+   436→  box-shadow: 0 14px 44px -14px rgba(219, 57, 150, 0.7);
+   437→}
+   438→.btn:disabled {
+   439→  opacity: 0.6;
+   440→}
+   441→.btn-mini {
+   442→  font-family: var(--font-jbmono);
+   443→  font-size: 11px;
+   444→  text-transform: uppercase;
+   445→  letter-spacing: 0.2em;
+   446→  padding: 12px 22px;
+   447→  border: 1px solid rgba(10, 33, 41, 0.3);
+   448→  border-radius: 999px;
+   449→  transition:
+   450→    background-color 0.35s ease,
+   451→    color 0.35s ease,
+   452→    border-color 0.35s ease;
+   453→}
+   454→.site-header.is-scrolled .btn-mini {
+   455→  border-color: rgba(252, 255, 255, 0.3);
+   456→}
+   457→.btn-mini:hover {
+   458→  background: var(--flame);
+   459→  border-color: var(--flame);
+   460→  color: #fff;
+   461→}
+   462→
+   463→/* --- лейблы секций: моно, разрядка, индекс --- */
+   464→.section-label {
+   465→  display: inline-flex;
+   466→  align-items: center;
+   467→  gap: 14px;
+   468→  font-family: var(--font-jbmono);
+   469→  font-size: 11px;
+   470→  font-weight: 400;
+   471→  text-transform: uppercase;
+   472→  letter-spacing: 0.3em;
+   473→  opacity: 0.75;
+   474→}
+   475→.section-label .idx {
+   476→  color: var(--flame);
+   477→  opacity: 1;
+   478→}
+   479→.section-label::after {
+   480→  content: "";
+   481→  width: 52px;
+   482→  height: 1px;
+   483→  background: currentColor;
+   484→  opacity: 0.5;
+   485→}
+   486→
+   487→/* --- HERO --- */
+   488→.hero-glow {
+   489→  position: absolute;
+   490→  border-radius: 999px;
+   491→  filter: blur(90px);
+   492→  pointer-events: none;
+   493→  will-change: transform;
+   494→}
+   495→.hero-glow-a {
+   496→  width: 46vw;
+   497→  height: 46vw;
+   498→  right: -12vw;
+   499→  top: -14vw;
+   500→  background: radial-gradient(circle, rgba(219, 57, 150, 0.18), transparent 62%);
+   501→}
+   502→.hero-glow-b {
+   503→  width: 42vw;
+   504→  height: 42vw;
+   505→  left: -14vw;
+   506→  bottom: -16vw;
+   507→  background: radial-gradient(circle, rgba(5, 147, 198, 0.16), transparent 62%);
+   508→}
+   509→.hero-word {
+   510→  position: absolute;
+   511→  inset-inline: 0;
+   512→  top: 7%;
+   513→  text-align: center;
+   514→  font-family: var(--font-playfair);
+   515→  font-weight: 700;
+   516→  font-size: clamp(9rem, 24vw, 26rem);
+   517→  line-height: 1;
+   518→  letter-spacing: 0.1em;
+   519→  color: transparent;
+   520→  -webkit-text-stroke: 1.5px rgba(10, 33, 41, 0.12);
+   521→  pointer-events: none;
+   522→  user-select: none;
+   523→  white-space: nowrap;
+   524→  will-change: transform;
+   525→}
+   526→.hero-overline {
+   527→  display: inline-flex;
+   528→  align-items: center;
+   529→  gap: 10px;
+   530→  font-family: var(--font-jbmono);
+   531→  font-size: 11px;
+   532→  text-transform: uppercase;
+   533→  letter-spacing: 0.3em;
+   534→  color: rgba(10, 33, 41, 0.6);
+   535→}
+   536→.hero-overline svg {
+   537→  width: 14px;
+   538→  height: 14px;
+   539→  color: var(--flame);
+   540→  flex-shrink: 0;
+   541→}
+   542→.hero-title {
+   543→  margin-top: 28px;
+   544→  font-size: clamp(3.1rem, 9.2vw, 8.6rem);
+   545→  line-height: 1.04;
+   546→  font-weight: 800;
+   547→  letter-spacing: -0.02em;
+   548→}
+   549→.hero-title em {
+   550→  font-family: var(--font-playfair);
+   551→  font-style: italic;
+   552→  font-weight: 600;
+   553→  color: var(--flame);
+   554→  letter-spacing: -0.01em;
+   555→}
+   556→.hero-sub {
+   557→  margin-top: 32px;
+   558→  max-width: 560px;
+   559→  font-size: clamp(16px, 1.4vw, 19px);
+   560→  line-height: 1.65;
+   561→  color: rgba(10, 33, 41, 0.72);
+   562→}
+   563→.hero-actions {
+   564→  margin-top: 44px;
+   565→  display: flex;
+   566→  flex-wrap: wrap;
+   567→  align-items: center;
+   568→  gap: 16px;
+   569→}
+   570→.hero-hint {
+   571→  position: absolute;
+   572→  inset-inline: 0;
+   573→  bottom: 30px;
+   574→  display: flex;
+   575→  flex-direction: column;
+   576→  align-items: center;
+   577→  gap: 14px;
+   578→  font-family: var(--font-jbmono);
+   579→  font-size: 10px;
+   580→  text-transform: uppercase;
+   581→  letter-spacing: 0.4em;
+   582→  color: rgba(10, 33, 41, 0.5);
+   583→}
+   584→.hint-line {
+   585→  width: 1px;
+   586→  height: 52px;
+   587→  background: linear-gradient(var(--flame), rgba(219, 57, 150, 0));
+   588→  animation: hint-drop 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+   589→}
+   590→@keyframes hint-drop {
+   591→  0% {
+   592→    transform: scaleY(0);
+   593→    transform-origin: top;
+   594→  }
+   595→  45% {
+   596→    transform: scaleY(1);
+   597→    transform-origin: top;
+   598→  }
+   599→  55% {
+   600→    transform: scaleY(1);
+   601→    transform-origin: bottom;
+   602→  }
+   603→  100% {
+   604→    transform: scaleY(0);
+   605→    transform-origin: bottom;
+   606→  }
+   607→}
+   608→
+   609→/* --- МАНИФЕСТ: слова зажигаются скроллом --- */
+   610→.manifest-glow {
+   611→  position: absolute;
+   612→  right: -10vw;
+   613→  top: -12vw;
+   614→  width: 42vw;
+   615→  height: 42vw;
+   616→  border-radius: 999px;
+   617→  background: radial-gradient(circle, rgba(5, 147, 198, 0.14), transparent 60%);
+   618→  filter: blur(70px);
+   619→  pointer-events: none;
+   620→}
+   621→.manifest-text {
+   622→  margin-top: clamp(40px, 6vh, 72px);
+   623→  font-family: var(--font-playfair);
+   624→  font-weight: 500;
+   625→  font-size: clamp(1.9rem, 4.6vw, 4rem);
+   626→  line-height: 1.3;
+   627→  max-width: 30ch;
+   628→}
+   629→.manifest-text em {
+   630→  font-style: italic;
+   631→  color: var(--flame);
+   632→}
+   633→.manifest-foot {
+   634→  margin-top: clamp(48px, 8vh, 88px);
+   635→  display: flex;
+   636→  justify-content: flex-end;
+   637→}
+   638→.manifest-foot p {
+   639→  max-width: 360px;
+   640→  font-size: 14px;
+   641→  line-height: 1.75;
+   642→  color: rgba(252, 255, 255, 0.55);
+   643→}
+   644→
+   645→/* --- CORE SCENE: закреплённая композиция продукта --- */
+   646→.core-glow-a {
+   647→  position: absolute;
+   648→  left: 50%;
+   649→  top: 50%;
+   650→  width: 62vw;
+   651→  height: 62vw;
+   652→  margin-left: -31vw;
+   653→  margin-top: -31vw;
+   654→  border-radius: 999px;
+   655→  background: radial-gradient(circle, rgba(219, 57, 150, 0.1), transparent 58%);
+   656→  filter: blur(70px);
+   657→  pointer-events: none;
+   658→}
+   659→.core-glow-b {
+   660→  position: absolute;
+   661→  right: -8vw;
+   662→  bottom: -14vw;
+   663→  width: 44vw;
+   664→  height: 44vw;
+   665→  border-radius: 999px;
+   666→  background: radial-gradient(circle, rgba(5, 147, 198, 0.16), transparent 58%);
+   667→  filter: blur(70px);
+   668→  pointer-events: none;
+   669→}
+   670→.core-inner {
+   671→  min-height: 100vh;
+   672→  display: flex;
+   673→  align-items: center;
+   674→}
+   675→.core-grid {
+   676→  display: grid;
+   677→  grid-template-columns: 1fr;
+   678→  gap: clamp(48px, 6vw, 96px);
+   679→  align-items: center;
+   680→  width: 100%;
+   681→}
+   682→@media (min-width: 768px) {
+   683→  .core-grid {
+   684→    grid-template-columns: 0.85fr 1.15fr;
+   685→  }
+   686→}
+   687→.phase-stack {
+   688→  margin-top: 40px;
+   689→}
+   690→/* В режиме полной анимации фазы лежат стопкой в одной ячейке сетки */
+   691→.core.is-full .phase-stack {
+   692→  display: grid;
+   693→}
+   694→.core.is-full .phase-txt {
+   695→  grid-area: 1 / 1;
+   696→}
+   697→.phase-num {
+   698→  font-family: var(--font-playfair);
+   699→  font-size: clamp(3.4rem, 6vw, 5.5rem);
+   700→  line-height: 1;
+   701→  color: transparent;
+   702→  -webkit-text-stroke: 1.2px rgba(219, 57, 150, 0.65);
+   703→}
+   704→.phase-title {
+   705→  margin-top: 14px;
+   706→  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+   707→  font-weight: 800;
+   708→  letter-spacing: -0.01em;
+   709→}
+   710→.phase-desc {
+   711→  margin-top: 14px;
+   712→  max-width: 440px;
+   713→  font-size: 16px;
+   714→  line-height: 1.65;
+   715→  color: rgba(10, 33, 41, 0.68);
+   716→}
+   717→.phase-art {
+   718→  display: none;
+   719→}
+   720→@media (max-width: 767px) {
+   721→  .phase-art {
+   722→    display: flex;
+   723→    margin-top: 28px;
+   724→  }
+   725→}
+   726→.phase-dots {
+   727→  display: none;
+   728→  margin-top: 40px;
+   729→  gap: 10px;
+   730→}
+   731→.core.is-full .phase-dots {
+   732→  display: flex;
+   733→}
+   734→.phase-dots .dot {
+   735→  position: relative;
+   736→  width: 34px;
+   737→  height: 2px;
+   738→  background: rgba(10, 33, 41, 0.14);
+   739→  overflow: hidden;
+   740→}
+   741→.phase-dots .dot-fill {
+   742→  position: absolute;
+   743→  inset: 0;
+   744→  background: var(--flame);
+   745→  transform: scaleX(0);
+   746→  transform-origin: left;
+   747→  display: block;
+   748→}
+   749→
+   750→/* Композиция «продукт»: браузер + телефон + заметка + PDF */
+   751→.core-stage {
+   752→  position: relative;
+   753→  height: min(72vh, 640px);
+   754→  will-change: transform;
+   755→}
+   756→.stage-browser {
+   757→  position: absolute;
+   758→  left: 5%;
+   759→  top: 11%;
+   760→  width: 62%;
+   761→  background: #fff;
+   762→  border: 1px solid rgba(10, 33, 41, 0.12);
+   763→  border-radius: 18px;
+   764→  box-shadow: 0 40px 90px -34px rgba(10, 33, 41, 0.28);
+   765→  overflow: hidden;
+   766→}
+   767→.stage-tabs {
+   768→  display: flex;
+   769→  gap: 6px;
+   770→  padding: 10px 14px 0;
+   771→  background: rgba(10, 33, 41, 0.03);
+   772→}
+   773→.tab {
+   774→  display: inline-flex;
+   775→  align-items: center;
+   776→  gap: 6px;
+   777→  font-size: 11px;
+   778→  font-weight: 600;
+   779→  padding: 8px 12px;
+   780→  border: 1px solid rgba(10, 33, 41, 0.12);
+   781→  border-bottom: none;
+   782→  border-radius: 10px 10px 0 0;
+   783→  background: #fff;
+   784→  color: rgba(10, 33, 41, 0.65);
+   785→  transition:
+   786→    background-color 0.4s ease,
+   787→    color 0.4s ease,
+   788→    border-color 0.4s ease,
+   789→    opacity 0.4s ease;
+   790→}
+   791→.tab svg {
+   792→  width: 13px;
+   793→  height: 13px;
+   794→}
+   795→.tab:not(:first-child) {
+   796→  opacity: 0.55;
+   797→}
+   798→/* Финальная фаза: все вкладки-папки «открыты» */
+   799→.core.phase-4 .tab {
+   800→  background: var(--flame);
+   801→  border-color: var(--flame);
+   802→  color: #fff;
+   803→  opacity: 1;
+   804→}
+   805→.stage-bar {
+   806→  display: flex;
+   807→  align-items: center;
+   808→  gap: 12px;
+   809→  padding: 10px 14px;
+   810→  border-top: 1px solid rgba(10, 33, 41, 0.08);
+   811→  border-bottom: 1px solid rgba(10, 33, 41, 0.08);
+   812→}
+   813→.bar-dots i {
+   814→  width: 8px;
+   815→  height: 8px;
+   816→  border-radius: 50%;
+   817→  background: rgba(10, 33, 41, 0.15);
+   818→  display: inline-block;
+   819→  margin-right: 4px;
+   820→}
+   821→.url {
+   822→  font-family: var(--font-jbmono);
+   823→  font-size: 10px;
+   824→  background: rgba(10, 33, 41, 0.05);
+   825→  padding: 4px 12px;
+   826→  border-radius: 99px;
+   827→  color: rgba(10, 33, 41, 0.6);
+   828→}
+   829→.stage-body {
+   830→  padding: 18px;
+   831→}
+   832→.md-grid {
+   833→  display: grid;
+   834→  grid-template-columns: 1fr 1fr;
+   835→  gap: 16px;
+   836→}
+   837→.md-src span {
+   838→  display: block;
+   839→  font-family: var(--font-jbmono);
+   840→  font-size: 11px;
+   841→  line-height: 2;
+   842→  color: rgba(10, 33, 41, 0.55);
+   843→  white-space: nowrap;
+   844→}
+   845→.md-out .blk {
+   846→  will-change: transform;
+   847→}
+   848→.md-h {
+   849→  font-family: var(--font-playfair);
+   850→  font-weight: 700;
+   851→  font-size: 18px;
+   852→  line-height: 1.3;
+   853→}
+   854→.md-li {
+   855→  font-size: 12.5px;
+   856→  line-height: 1.5;
+   857→  padding-left: 14px;
+   858→  position: relative;
+   859→  margin-top: 6px;
+   860→  color: rgba(10, 33, 41, 0.8);
+   861→}
+   862→.md-li::before {
+   863→  content: "";
+   864→  width: 5px;
+   865→  height: 5px;
+   866→  border-radius: 50%;
+   867→  background: var(--tide);
+   868→  position: absolute;
+   869→  left: 2px;
+   870→  top: 7px;
+   871→}
+   872→.md-quote {
+   873→  display: flex;
+   874→  align-items: center;
+   875→  gap: 8px;
+   876→  font-size: 11px;
+   877→  margin-top: 8px;
+   878→  background: rgba(5, 147, 198, 0.08);
+   879→  border: 1px solid rgba(5, 147, 198, 0.3);
+   880→  color: #045e80;
+   881→  padding: 6px 10px;
+   882→  border-radius: 8px;
+   883→  width: fit-content;
+   884→}
+   885→.md-code {
+   886→  font-family: var(--font-jbmono);
+   887→  font-size: 11px;
+   888→  margin-top: 8px;
+   889→  background: var(--deep);
+   890→  color: rgba(252, 255, 255, 0.85);
+   891→  padding: 8px 12px;
+   892→  border-radius: 8px;
+   893→  width: fit-content;
+   894→}
+   895→.stage-chips {
+   896→  display: flex;
+   897→  gap: 8px;
+   898→  margin-top: 16px;
+   899→  flex-wrap: wrap;
+   900→}
+   901→.chip {
+   902→  display: inline-flex;
+   903→  align-items: center;
+   904→  gap: 6px;
+   905→  font-size: 11px;
+   906→  font-weight: 600;
+   907→  padding: 7px 12px;
+   908→  border-radius: 99px;
+   909→  border: 1px solid rgba(10, 33, 41, 0.15);
+   910→  background: #fff;
+   911→  color: rgba(10, 33, 41, 0.75);
+   912→  will-change: transform;
+   913→}
+   914→.chip.gh {
+   915→  border-color: rgba(5, 147, 198, 0.45);
+   916→  background: rgba(5, 147, 198, 0.07);
+   917→  color: #045e80;
+   918→}
+   919→.stage-phone {
+   920→  position: absolute;
+   921→  right: 3%;
+   922→  top: 5%;
+   923→  width: 21%;
+   924→  aspect-ratio: 9 / 18.5;
+   925→  background: #fff;
+   926→  border: 1px solid rgba(10, 33, 41, 0.12);
+   927→  border-radius: 26px;
+   928→  box-shadow: 0 40px 80px -34px rgba(10, 33, 41, 0.32);
+   929→  padding: 14px;
+   930→  display: flex;
+   931→  flex-direction: column;
+   932→}
+   933→.phone-notch {
+   934→  width: 36%;
+   935→  height: 5px;
+   936→  border-radius: 99px;
+   937→  background: rgba(10, 33, 41, 0.15);
+   938→  margin: 0 auto;
+   939→}
+   940→.phone-note {
+   941→  margin-top: 20px;
+   942→  background: rgba(10, 33, 41, 0.03);
+   943→  border: 1px solid rgba(10, 33, 41, 0.1);
+   944→  border-radius: 12px;
+   945→  padding: 12px;
+   946→  display: flex;
+   947→  flex-direction: column;
+   948→  gap: 8px;
+   949→}
+   950→.pn-title {
+   951→  display: inline-flex;
+   952→  align-items: center;
+   953→  gap: 6px;
+   954→  font-family: var(--font-jbmono);
+   955→  font-size: 9px;
+   956→  text-transform: uppercase;
+   957→  letter-spacing: 0.16em;
+   958→  color: var(--flame);
+   959→}
+   960→.fly-note {
+   961→  position: absolute;
+   962→  right: 5.5%;
+   963→  top: 14%;
+   964→  width: 17%;
+   965→  background: #fff;
+   966→  border: 1.5px solid rgba(219, 57, 150, 0.4);
+   967→  border-radius: 12px;
+   968→  padding: 12px;
+   969→  box-shadow: 0 18px 40px -18px rgba(219, 57, 150, 0.5);
+   970→  display: flex;
+   971→  flex-direction: column;
+   972→  gap: 8px;
+   973→  opacity: 0;
+   974→  z-index: 5;
+   975→  will-change: transform;
+   976→}
+   977→.stage-pdf {
+   978→  position: absolute;
+   979→  left: 0;
+   980→  bottom: 3%;
+   981→  width: 24%;
+   982→  aspect-ratio: 3 / 4;
+   983→  background: #fff;
+   984→  border: 1px solid rgba(10, 33, 41, 0.12);
+   985→  border-radius: 12px;
+   986→  box-shadow: 0 30px 70px -30px rgba(10, 33, 41, 0.3);
+   987→  padding: 16px;
+   988→  display: flex;
+   989→  flex-direction: column;
+   990→  gap: 10px;
+   991→  will-change: transform;
+   992→}
+   993→.pdf-badge {
+   994→  width: fit-content;
+   995→  font-family: var(--font-jbmono);
+   996→  font-size: 10px;
+   997→  letter-spacing: 0.2em;
+   998→  color: #fff;
+   999→  background: var(--flame);
+  1000→  padding: 3px 8px;
+  1001→  border-radius: 6px;
+  1002→}
+  1003→
+  1004→/* --- TAPE: горизонтальная лента --- */
+  1005→.tape-track {
+  1006→  will-change: transform;
+  1007→}
+  1008→.tape-title {
+  1009→  margin-top: 32px;
+  1010→  font-size: clamp(2.4rem, 4.6vw, 4.4rem);
+  1011→  font-weight: 800;
+  1012→  line-height: 1.05;
+  1013→  letter-spacing: -0.02em;
+  1014→}
+  1015→.tape-sub {
+  1016→  margin-top: 24px;
+  1017→  max-width: 42ch;
+  1018→  font-size: 15.5px;
+  1019→  line-height: 1.7;
+  1020→  color: rgba(252, 255, 255, 0.62);
+  1021→}
+  1022→.tape-cue {
+  1023→  margin-top: 40px;
+  1024→  width: 52px;
+  1025→  height: 52px;
+  1026→  border-radius: 999px;
+  1027→  border: 1px solid rgba(252, 255, 255, 0.25);
+  1028→  display: flex;
+  1029→  align-items: center;
+  1030→  justify-content: center;
+  1031→  color: var(--flame);
+  1032→  animation: tape-bob 2.4s ease-in-out infinite;
+  1033→}
+  1034→@keyframes tape-bob {
+  1035→  0%,
+  1036→  100% {
+  1037→    transform: translateY(0);
+  1038→  }
+  1039→  50% {
+  1040→    transform: translateY(8px);
+  1041→  }
+  1042→}
+  1043→.tape-panel {
+  1044→  width: 100%;
+  1045→  min-height: 380px;
+  1046→  border: 1px solid var(--line-inv);
+  1047→  background: rgba(255, 255, 255, 0.03);
+  1048→  border-radius: 24px;
+  1049→  padding: clamp(24px, 3.2vw, 48px);
+  1050→  display: flex;
+  1051→  flex-direction: column;
+  1052→  justify-content: space-between;
+  1053→  gap: 40px;
+  1054→}
+  1055→@media (min-width: 768px) {
+  1056→  .tape-panel {
+  1057→    width: 56vw;
+  1058→    min-height: 62vh;
+  1059→  }
+  1060→}
+  1061→.tape-idx {
+  1062→  font-family: var(--font-playfair);
+  1063→  font-size: clamp(3.6rem, 6.5vw, 6.5rem);
+  1064→  line-height: 1;
+  1065→  color: transparent;
+  1066→  -webkit-text-stroke: 1.2px rgba(252, 255, 255, 0.3);
+  1067→}
+  1068→.tape-ico {
+  1069→  width: 64px;
+  1070→  height: 64px;
+  1071→  border-radius: 999px;
+  1072→  border: 1px solid rgba(252, 255, 255, 0.2);
+  1073→  display: flex;
+  1074→  align-items: center;
+  1075→  justify-content: center;
+  1076→  color: var(--flame);
+  1077→}
+  1078→.tape-ico svg {
+  1079→  width: 26px;
+  1080→  height: 26px;
+  1081→}
+  1082→.tape-panel h3 {
+  1083→  font-size: clamp(1.7rem, 2.8vw, 2.7rem);
+  1084→  font-weight: 800;
+  1085→  letter-spacing: -0.01em;
+  1086→  will-change: transform;
+  1087→}
+  1088→.tape-panel p {
+  1089→  margin-top: 14px;
+  1090→  font-size: 15.5px;
+  1091→  line-height: 1.7;
+  1092→  color: rgba(252, 255, 255, 0.62);
+  1093→  max-width: 46ch;
+  1094→  will-change: transform;
+  1095→}
+  1096→
+  1097→/* --- NUMBERS --- */
+  1098→.stat {
+  1099→  border-top: 1px solid var(--line);
+  1100→  padding-top: 28px;
+  1101→}
+  1102→.stat-num {
+  1103→  display: flex;
+  1104→  align-items: baseline;
+  1105→  gap: 8px;
+  1106→  font-family: var(--font-playfair);
+  1107→  font-weight: 600;
+  1108→  font-size: clamp(4rem, 9vw, 8.5rem);
+  1109→  line-height: 0.95;
+  1110→  font-variant-numeric: tabular-nums;
+  1111→}
+  1112→.stat-suffix {
+  1113→  color: var(--flame);
+  1114→  font-size: 0.45em;
+  1115→}
+  1116→.stat-slash {
+  1117→  color: var(--tide);
+  1118→  font-weight: 400;
+  1119→}
+  1120→.stat-label {
+  1121→  margin-top: 18px;
+  1122→  font-size: 15px;
+  1123→  line-height: 1.65;
+  1124→  color: rgba(10, 33, 41, 0.65);
+  1125→  max-width: 36ch;
+  1126→}
+  1127→
+  1128→/* --- FEATURE ROWS: крупный список во всю ширину --- */
+  1129→.rows {
+  1130→  border-bottom: 1px solid var(--line);
+  1131→}
+  1132→.row {
+  1133→  position: relative;
+  1134→  overflow: hidden;
+  1135→  border-top: 1px solid var(--line);
+  1136→}
+  1137→.row-fill {
+  1138→  position: absolute;
+  1139→  inset: 0;
+  1140→  background: var(--ink);
+  1141→  transform: scaleX(0);
+  1142→  transform-origin: left;
+  1143→  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  1144→}
+  1145→.row:hover .row-fill,
+  1146→.row:focus-within .row-fill {
+  1147→  transform: scaleX(1);
+  1148→}
+  1149→.row-inner {
+  1150→  position: relative;
+  1151→  z-index: 1;
+  1152→  display: flex;
+  1153→  align-items: baseline;
+  1154→  gap: clamp(14px, 3vw, 44px);
+  1155→  padding: clamp(22px, 3.4vw, 40px) clamp(14px, 2.5vw, 36px);
+  1156→}
+  1157→.row-idx {
+  1158→  font-family: var(--font-jbmono);
+  1159→  font-size: 12px;
+  1160→  color: var(--flame);
+  1161→  transition: color 0.35s ease;
+  1162→}
+  1163→.row-title {
+  1164→  flex: 1 1 auto;
+  1165→  min-width: 0;
+  1166→  font-size: clamp(1.55rem, 3.4vw, 3rem);
+  1167→  font-weight: 800;
+  1168→  letter-spacing: -0.015em;
+  1169→  transition:
+  1170→    color 0.35s ease,
+  1171→    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  1172→}
+  1173→.row:hover .row-title {
+  1174→  color: var(--paper);
+  1175→  transform: translateX(10px);
+  1176→}
+  1177→.row-tag {
+  1178→  flex-shrink: 0;
+  1179→  font-family: var(--font-jbmono);
+  1180→  font-size: 12px;
+  1181→  text-transform: uppercase;
+  1182→  letter-spacing: 0.18em;
+  1183→  color: rgba(10, 33, 41, 0.55);
+  1184→  transition: color 0.35s ease;
+  1185→}
+  1186→@media (max-width: 640px) {
+  1187→  .row-tag {
+  1188→    display: none;
+  1189→  }
+  1190→}
+  1191→.row:hover .row-tag {
+  1192→  color: rgba(252, 255, 255, 0.65);
+  1193→}
+  1194→.row:hover .row-idx {
+  1195→  color: var(--paper);
+  1196→}
+  1197→.row-arrow {
+  1198→  width: 22px;
+  1199→  height: 22px;
+  1200→  flex-shrink: 0;
+  1201→  align-self: center;
+  1202→  color: rgba(10, 33, 41, 0.4);
+  1203→  transition:
+  1204→    color 0.35s ease,
+  1205→    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  1206→}
+  1207→.row:hover .row-arrow {
+  1208→  color: var(--flame);
+  1209→  transform: translate(3px, -3px);
+  1210→}
+  1211→.preview-card {
+  1212→  position: fixed;
+  1213→  top: 0;
+  1214→  left: 0;
+  1215→  z-index: 45;
+  1216→  width: 300px;
+  1217→  padding: 18px;
+  1218→  border-radius: 20px;
+  1219→  background: var(--deep);
+  1220→  color: var(--paper);
+  1221→  border: 1px solid var(--line-inv);
+  1222→  box-shadow: 0 40px 90px -30px rgba(4, 21, 28, 0.55);
+  1223→  opacity: 0;
+  1224→  pointer-events: none;
+  1225→  will-change: transform;
+  1226→}
+  1227→@media (max-width: 767px) {
+  1228→  .preview-card {
+  1229→    display: none;
+  1230→  }
+  1231→}
+  1232→
+  1233→/* --- FINALE + CTA --- */
+  1234→.finale-glow {
+  1235→  position: absolute;
+  1236→  left: 50%;
+  1237→  top: 42%;
+  1238→  width: 74vw;
+  1239→  height: 74vw;
+  1240→  margin-left: -37vw;
+  1241→  margin-top: -37vw;
+  1242→  border-radius: 999px;
+  1243→  background: radial-gradient(circle, rgba(219, 57, 150, 0.24), transparent 58%);
+  1244→  filter: blur(90px);
+  1245→  pointer-events: none;
+  1246→  will-change: transform;
+  1247→}
+  1248→.finale-glow-b {
+  1249→  position: absolute;
+  1250→  left: -12vw;
+  1251→  top: -14vw;
+  1252→  width: 40vw;
+  1253→  height: 40vw;
+  1254→  border-radius: 999px;
+  1255→  background: radial-gradient(circle, rgba(5, 147, 198, 0.16), transparent 60%);
+  1256→  filter: blur(80px);
+  1257→  pointer-events: none;
+  1258→  will-change: transform;
+  1259→}
+  1260→.finale-title {
+  1261→  font-size: clamp(2.6rem, 6.4vw, 6rem);
+  1262→  line-height: 1.08;
+  1263→  font-weight: 800;
+  1264→  letter-spacing: -0.02em;
+  1265→}
+  1266→.finale-title em {
+  1267→  font-family: var(--font-playfair);
+  1268→  font-style: italic;
+  1269→  font-weight: 600;
+  1270→  color: var(--flame);
+  1271→}
+  1272→.finale-sub {
+  1273→  margin-top: 26px;
+  1274→  max-width: 520px;
+  1275→  font-size: 16px;
+  1276→  line-height: 1.7;
+  1277→  color: rgba(252, 255, 255, 0.65);
+  1278→}
+  1279→.waitlist-form {
+  1280→  margin-top: 48px;
+  1281→  display: flex;
+  1282→  flex-wrap: wrap;
+  1283→  justify-content: center;
+  1284→  gap: 14px;
+  1285→  width: 100%;
+  1286→}
+  1287→.field {
+  1288→  flex: 1 1 260px;
+  1289→  height: 58px;
+  1290→  padding: 0 26px;
+  1291→  border-radius: 999px;
+  1292→  background: rgba(252, 255, 255, 0.05);
+  1293→  border: 1px solid rgba(252, 255, 255, 0.16);
+  1294→  color: var(--paper);
+  1295→  font-size: 15px;
+  1296→  transition:
+  1297→    border-color 0.3s ease,
+  1298→    background-color 0.3s ease;
+  1299→}
+  1300→.field::placeholder {
+  1301→  color: rgba(252, 255, 255, 0.38);
+  1302→}
+  1303→.field:focus {
+  1304→  outline: none;
+  1305→  border-color: var(--flame);
+  1306→  background: rgba(252, 255, 255, 0.08);
+  1307→}
+  1308→.done-card {
+  1309→  margin-top: 48px;
+  1310→  display: flex;
+  1311→  align-items: flex-start;
+  1312→  gap: 16px;
+  1313→  margin-inline: auto;
+  1314→  padding: 22px 26px;
+  1315→  border-radius: 20px;
+  1316→  border: 1px solid rgba(219, 57, 150, 0.45);
+  1317→  background: rgba(219, 57, 150, 0.1);
+  1318→}
+  1319→.waitlist-count {
+  1320→  margin-top: 24px;
+  1321→  font-family: var(--font-jbmono);
+  1322→  font-size: 11px;
+  1323→  text-transform: uppercase;
+  1324→  letter-spacing: 0.26em;
+  1325→  color: rgba(252, 255, 255, 0.45);
+  1326→}
+  1327→
+  1328→/* --- FOOTER --- */
+  1329→.footer-word {
+  1330→  font-family: var(--font-playfair);
+  1331→  font-weight: 700;
+  1332→  font-size: clamp(4.5rem, 15vw, 13rem);
+  1333→  line-height: 1;
+  1334→  letter-spacing: 0.14em;
+  1335→  color: transparent;
+  1336→  -webkit-text-stroke: 1.2px rgba(252, 255, 255, 0.2);
+  1337→  user-select: none;
+  1338→  will-change: transform;
+  1339→}
+  1340→.footer-link {
+  1341→  width: fit-content;
+  1342→  font-family: var(--font-jbmono);
+  1343→  font-size: 12px;
+  1344→  text-transform: uppercase;
+  1345→  letter-spacing: 0.2em;
+  1346→  color: rgba(252, 255, 255, 0.6);
+  1347→  transition: color 0.3s ease;
+  1348→}
+  1349→.footer-link:hover {
+  1350→  color: var(--flame);
+  1351→}
+  1352→
+  1353→/* --- мини-композиции (Artwork) --- */
+  1354→.art {
+  1355→  display: flex;
+  1356→  align-items: center;
+  1357→  justify-content: center;
+  1358→  gap: 12px;
+  1359→  color: var(--flame);
+  1360→}
+  1361→.art-frame {
+  1362→  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  1363→  border-radius: 12px;
+  1364→  padding: 10px;
+  1365→  background: color-mix(in srgb, currentColor 6%, transparent);
+  1366→  display: flex;
+  1367→  align-items: center;
+  1368→  gap: 8px;
+  1369→}
+  1370→.art-frame.col {
+  1371→  flex-direction: column;
+  1372→  align-items: stretch;
+  1373→  gap: 10px;
+  1374→}
+  1375→.art-ico {
+  1376→  width: 20px;
+  1377→  height: 20px;
+  1378→  flex-shrink: 0;
+  1379→}
+  1380→.art-ico-sm {
+  1381→  width: 14px;
+  1382→  height: 14px;
+  1383→  flex-shrink: 0;
+  1384→}
+  1385→.art-ico-lg {
+  1386→  width: 30px;
+  1387→  height: 30px;
+  1388→  flex-shrink: 0;
+  1389→}
+  1390→.art-swap {
+  1391→  color: var(--tide);
+  1392→}
+  1393→.md-h-mark {
+  1394→  font-family: var(--font-jbmono);
+  1395→  font-size: 14px;
+  1396→  font-weight: 500;
+  1397→  color: var(--flame);
+  1398→}
+  1399→.md-li-dot {
+  1400→  width: 6px;
+  1401→  height: 6px;
+  1402→  border-radius: 99px;
+  1403→  background: var(--tide);
+  1404→  flex-shrink: 0;
+  1405→}
+  1406→.md-q-mark {
+  1407→  font-family: var(--font-jbmono);
+  1408→  font-size: 14px;
+  1409→  color: var(--tide);
+  1410→}
+  1411→.art-gh {
+  1412→  color: var(--ink);
+  1413→  min-width: 220px;
+  1414→}
+  1415→.art-gh b {
+  1416→  font-size: 14px;
+  1417→}
+  1418→.art-gh .sub {
+  1419→  font-family: var(--font-jbmono);
+  1420→  font-size: 10px;
+  1421→  opacity: 0.6;
+  1422→  margin-top: 2px;
+  1423→}
+  1424→.art-files {
+  1425→  position: relative;
+  1426→  isolation: isolate;
+  1427→}
+  1428→.art-file-back {
+  1429→  position: absolute;
+  1430→  transform: translate(26px, -16px) rotate(6deg);
+  1431→  z-index: -1;
+  1432→  opacity: 0.6;
+  1433→}
+  1434→.art-tabs {
+  1435→  align-items: flex-end;
+  1436→  border-bottom: 1.5px solid color-mix(in srgb, currentColor 40%, transparent);
+  1437→  gap: 6px;
+  1438→  padding-bottom: 0;
+  1439→}
+  1440→.art-tab {
+  1441→  display: inline-flex;
+  1442→  align-items: center;
+  1443→  gap: 6px;
+  1444→  font-size: 11px;
+  1445→  font-weight: 600;
+  1446→  padding: 8px 12px;
+  1447→  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  1448→  border-bottom: none;
+  1449→  border-radius: 10px 10px 0 0;
+  1450→  opacity: 0.6;
+  1451→  color: var(--ink);
+  1452→}
+  1453→.art-tab.is-on {
+  1454→  color: var(--flame);
+  1455→  opacity: 1;
+  1456→  background: color-mix(in srgb, var(--flame) 8%, transparent);
+  1457→}
+  1458→.art-pdf {
+  1459→  color: var(--ink);
+  1460→}
+  1461→.art-pdf .art-sheet {
+  1462→  flex-direction: column;
+  1463→  align-items: stretch;
+  1464→  gap: 8px;
+  1465→  width: 130px;
+  1466→}
+  1467→.art-pdf .badge {
+  1468→  width: fit-content;
+  1469→  font-family: var(--font-jbmono);
+  1470→  font-size: 9px;
+  1471→  letter-spacing: 0.2em;
+  1472→  color: #fff;
+  1473→  background: var(--flame);
+  1474→  padding: 3px 7px;
+  1475→  border-radius: 5px;
+  1476→}
+  1477→
+  1478→/* --- доступность: уменьшенное движение --- */
+  1479→@media (prefers-reduced-motion: reduce) {
+  1480→  .hint-line,
+  1481→  .tape-cue {
+  1482→    animation: none;
+  1483→  }
+  1484→  html {
+  1485→    scroll-behavior: auto;
+  1486→  }
+  1487→}
+  1488→

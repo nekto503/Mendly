@@ -1,0 +1,376 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Eye, EyeOff, Loader2, X } from "lucide-react";
+import { toast } from "sonner";
+import type { PublicUser } from "@/components/notebook/types";
+
+type Tab = "login" | "register";
+type Provider = "google" | "github";
+
+// Логотипы провайдеров — официальные формы, встроенные в строку
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M12 5.3c1.62 0 3.06.56 4.2 1.66l3.14-3.14C17.46 2.1 14.96 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.3 12 5.3z"
+      />
+      <path
+        fill="#4285F4"
+        d="M23.5 12.27c0-.79-.07-1.55-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.58l3.58 2.77c2.09-1.93 3.85-4.77 3.85-8.59z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09A6.7 6.7 0 0 1 5.48 12c0-.73.13-1.43.36-2.09L2.18 7.07A11.5 11.5 0 0 0 .99 12c0 1.85.44 3.6 1.22 5.14l3.63-3.05z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.48-2.7c-.96.66-2.2 1.05-3.8 1.05-2.86 0-5.29-1.93-6.16-4.53l-3.66 2.84C3.99 20.53 7.7 23 12 23z"
+      />
+    </svg>
+  );
+}
+
+function GitHubMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 2.87-.39c.97 0 1.95.13 2.87.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.56A11.52 11.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+    </svg>
+  );
+}
+
+const PROVIDER_NAME: Record<Provider, string> = { google: "Google", github: "GitHub" };
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialTab: Tab;
+  onAuthed: (user: PublicUser) => void;
+};
+
+// Модалка входа и регистрации: почта + Google + GitHub.
+// Подтверждение провайдера в песочнице имитируется вторым шагом «выбор аккаунта».
+export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: Props) {
+  const [tab, setTab] = useState<Tab>(initialTab);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Второй шаг провайдера
+  const [provider, setProvider] = useState<Provider | null>(null);
+  const [pEmail, setPEmail] = useState("");
+  const [pName, setPName] = useState("");
+  const [pBusy, setPBusy] = useState(false);
+  const [pError, setPError] = useState<string | null>(null);
+
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  // Каждое открытие — чистое состояние
+  useEffect(() => {
+    if (open) {
+      setTab(initialTab);
+      setEmail("");
+      setPassword("");
+      setName("");
+      setShowPw(false);
+      setError(null);
+      setProvider(null);
+      setPEmail("");
+      setPName("");
+      setPError(null);
+      window.setTimeout(() => emailRef.current?.focus(), 60);
+    }
+  }, [open, initialTab]);
+
+  // Escape закрывает
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onOpenChange]);
+
+  if (!open) return null;
+
+  const submitEmail = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/auth/${tab}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, name }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; user?: PublicUser };
+      if (!res.ok || !data.ok || !data.user) {
+        setError(data.error ?? "Что-то пошло не так — попробуй ещё раз");
+        return;
+      }
+      toast.success(tab === "login" ? "С возвращением" : "Аккаунт создан — блокнот уже ждёт");
+      onAuthed(data.user);
+    } catch {
+      setError("Нет связи с сервером — попробуй ещё раз");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitProvider = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!provider || pBusy) return;
+    setPError(null);
+    setPBusy(true);
+    try {
+      const res = await fetch("/api/auth/oauth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider, email: pEmail, name: pName }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; user?: PublicUser };
+      if (!res.ok || !data.ok || !data.user) {
+        setPError(data.error ?? "Провайдер не смог подтвердить аккаунт");
+        return;
+      }
+      toast.success(`Вход через ${PROVIDER_NAME[provider]} выполнен`);
+      onAuthed(data.user);
+    } catch {
+      setPError("Нет связи с сервером — попробуй ещё раз");
+    } finally {
+      setPBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="auth-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={tab === "login" ? "Вход в MINDLY" : "Регистрация MINDLY"}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onOpenChange(false);
+      }}
+    >
+      <div className="auth-card">
+        {/* Левая панель с фото — только на десктопе */}
+        <div className="auth-side relative hidden md:block" aria-hidden="true">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: "url(/images/flowers-side.jpg)" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.92)] via-[rgba(4,21,28,0.35)] to-[rgba(4,21,28,0.15)]" />
+          <div className="absolute inset-x-0 bottom-0 p-8">
+            <p className="font-display text-2xl italic text-paper">место для твоих мыслей</p>
+            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.3em] text-white/50">
+              почта · google · github
+            </p>
+          </div>
+        </div>
+
+        {/* Правая часть: форма */}
+        <div className="relative p-7 sm:p-10">
+          <button
+            type="button"
+            className="auth-close"
+            onClick={() => onOpenChange(false)}
+            aria-label="Закрыть"
+          >
+            <X className="h-4.5 w-4.5" />
+          </button>
+
+          {provider ? (
+            /* ---------- Шаг 2: подтверждение провайдера ---------- */
+            <div>
+              <button
+                type="button"
+                className="auth-back"
+                onClick={() => {
+                  setProvider(null);
+                  setPError(null);
+                }}
+              >
+                <ArrowLeft className="h-4 w-4" /> назад
+              </button>
+              <div className="mt-5 flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(10,33,41,0.14)] bg-white">
+                  {provider === "google" ? <GoogleMark /> : <GitHubMark />}
+                </span>
+                <div>
+                  <h3 className="font-display text-2xl font-bold">Вход через {PROVIDER_NAME[provider]}</h3>
+                  <p className="mt-0.5 text-sm text-[rgba(10,33,41,0.6)]">Выбери аккаунт для продолжения</p>
+                </div>
+              </div>
+              <p className="mt-4 rounded-xl border border-[rgba(10,33,41,0.1)] bg-[rgba(5,147,198,0.06)] px-4 py-3 text-xs leading-relaxed text-[rgba(10,33,41,0.65)]">
+                Демо-режим: подтверждение провайдера имитируется. В боевом окружении здесь открывается
+                настоящий OAuth — достаточно добавить ключи провайдера.
+              </p>
+              <form className="mt-5 flex flex-col gap-4" onSubmit={submitProvider}>
+                <label className="auth-field">
+                  <span>почта аккаунта</span>
+                  <input
+                    ref={emailRef}
+                    type="email"
+                    required
+                    className="auth-input"
+                    placeholder="ты@почта.ru"
+                    value={pEmail}
+                    onChange={(e) => setPEmail(e.target.value)}
+                  />
+                </label>
+                <label className="auth-field">
+                  <span>имя (необязательно)</span>
+                  <input
+                    type="text"
+                    className="auth-input"
+                    placeholder="Как к тебе обращаться"
+                    value={pName}
+                    onChange={(e) => setPName(e.target.value)}
+                  />
+                </label>
+                {pError && <p className="text-sm font-medium text-[#c22e63]">{pError}</p>}
+                <button type="submit" className="btn btn-flame mt-1 w-full" disabled={pBusy}>
+                  {pBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : `Продолжить как ${pEmail || "…"}`}
+                </button>
+              </form>
+            </div>
+          ) : (
+            /* ---------- Шаг 1: почта или выбор провайдера ---------- */
+            <div>
+              <p className="logo">
+                MINDLY
+                <span className="logo-dot" aria-hidden="true" />
+              </p>
+              <h3 className="mt-5 font-display text-[2rem] font-bold leading-tight">
+                {tab === "login" ? "С возвращением" : "Заведём блокнот"}
+              </h3>
+              <p className="mt-2 text-sm text-[rgba(10,33,41,0.6)]">
+                {tab === "login"
+                  ? "Заметки ждут там же, где ты их оставил."
+                  : "Полминуты — и первое место для мысли готово."}
+              </p>
+
+              {/* Переключатель Вход / Регистрация */}
+              <div className="auth-tabs mt-6" role="tablist" aria-label="Вход или регистрация">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "login"}
+                  className={tab === "login" ? "is-active" : ""}
+                  onClick={() => {
+                    setTab("login");
+                    setError(null);
+                  }}
+                >
+                  Вход
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "register"}
+                  className={tab === "register" ? "is-active" : ""}
+                  onClick={() => {
+                    setTab("register");
+                    setError(null);
+                  }}
+                >
+                  Регистрация
+                </button>
+              </div>
+
+              <form className="mt-5 flex flex-col gap-4" onSubmit={submitEmail}>
+                {tab === "register" && (
+                  <label className="auth-field">
+                    <span>имя</span>
+                    <input
+                      type="text"
+                      className="auth-input"
+                      placeholder="Как к тебе обращаться"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                )}
+                <label className="auth-field">
+                  <span>почта</span>
+                  <input
+                    ref={emailRef}
+                    type="email"
+                    required
+                    className="auth-input"
+                    placeholder="ты@почта.ru"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+                <label className="auth-field">
+                  <span>пароль</span>
+                  <div className="relative">
+                    <input
+                      type={showPw ? "text" : "password"}
+                      required
+                      minLength={6}
+                      className="auth-input pr-11"
+                      placeholder={tab === "register" ? "Минимум 6 символов" : "Твой пароль"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[rgba(10,33,41,0.45)] hover:text-ink"
+                      onClick={() => setShowPw((v) => !v)}
+                      aria-label={showPw ? "Скрыть пароль" : "Показать пароль"}
+                    >
+                      {showPw ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                    </button>
+                  </div>
+                </label>
+                {error && <p className="text-sm font-medium text-[#c22e63]">{error}</p>}
+                <button type="submit" className="btn btn-flame w-full" disabled={busy}>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : tab === "login" ? "Войти" : "Создать аккаунт"}
+                </button>
+              </form>
+
+              <div className="auth-divider" aria-hidden="true">
+                <span>или продолжить через</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  className="auth-provider"
+                  onClick={() => {
+                    setProvider("google");
+                    setPEmail("");
+                  }}
+                >
+                  <GoogleMark /> Google
+                </button>
+                <button
+                  type="button"
+                  className="auth-provider"
+                  onClick={() => {
+                    setProvider("github");
+                    setPEmail("");
+                  }}
+                >
+                  <GitHubMark /> GitHub
+                </button>
+              </div>
+
+              <p className="mt-6 text-xs leading-relaxed text-[rgba(10,33,41,0.5)]">
+                Заметки остаются только твоими: доступ по сессии, пароли хранятся в виде хешей.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
