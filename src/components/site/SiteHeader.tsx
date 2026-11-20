@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LogOut, Menu, NotebookPen, ScrollText } from "lucide-react";
+import { useTheme } from "next-themes";
 import { ScrollTrigger } from "@/lib/gsap";
+import ThemeToggle from "./ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +44,7 @@ export default function SiteHeader({ view, onNav, user, onOpenAuth, onLogout }: 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     // Radix-идентификаторы Sheet рендерим только после гидрации — без рассинхрона aria-атрибутов
@@ -92,6 +95,7 @@ export default function SiteHeader({ view, onNav, user, onOpenAuth, onLogout }: 
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <ThemeToggle className="btn-mini" />
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -143,7 +147,7 @@ export default function SiteHeader({ view, onNav, user, onOpenAuth, onLogout }: 
                   <Menu className="h-5 w-5" />
                 </button>
               </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] bg-deep text-paper border-white/10">
+            <SheetContent side="right" className="w-[300px] bg-deep text-frost border-white/10">
               <SheetTitle className="logo">
                 MINDLY
                 <span className="logo-dot" aria-hidden="true" />
@@ -173,17 +177,36 @@ export default function SiteHeader({ view, onNav, user, onOpenAuth, onLogout }: 
                     Выйти
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    className="btn-mini w-full"
-                    onClick={() => {
-                      onOpenAuth("login");
-                      setMenuOpen(false);
-                    }}
-                  >
-                    Войти
-                  </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      className="btn-mini w-full"
+                      onClick={() => {
+                        onOpenAuth("login");
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Войти
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-mini w-full"
+                      onClick={() => {
+                        onOpenAuth("register");
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Регистрация
+                    </button>
+                  </div>
                 )}
+                <button
+                  type="button"
+                  className="btn-mini w-full"
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                >
+                  {mounted && theme === "dark" ? "Светлая тема" : "Тёмная тема"}
+                </button>
                 <button
                   type="button"
                   className="btn-mini btn-cta w-full"

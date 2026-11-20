@@ -22,9 +22,9 @@ export default function Numbers() {
         const obj = { v: from };
         const tw = gsap.to(obj, {
           v: to,
-          duration: 1.8,
-          delay: (i % 3) * 0.15,
-          ease: "power3.out",
+          duration: 2.4,
+          delay: (i % 3) * 0.18,
+          ease: "power2.out",
           onUpdate: () => {
             el.textContent = String(Math.round(obj.v));
           },
@@ -35,17 +35,17 @@ export default function Numbers() {
 
       const reveal = gsap.from(".stat", {
         autoAlpha: 0,
-        y: 56,
-        stagger: 0.14,
-        duration: 1,
-        ease: "power3.out",
+        y: 44,
+        stagger: 0.16,
+        duration: 1.3,
+        ease: "power2.out",
         scrollTrigger: { trigger: sec, start: "top 80%", once: true },
       });
       const label = gsap.from(".numbers-label", {
         autoAlpha: 0,
-        y: 24,
-        duration: 0.8,
-        ease: "power3.out",
+        y: 22,
+        duration: 1.1,
+        ease: "power2.out",
         scrollTrigger: { trigger: sec, start: "top 82%", once: true },
       });
 

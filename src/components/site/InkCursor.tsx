@@ -4,31 +4,13 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 
 // ============================================================
-// Курсор «перо и чернила» (облегчённая версия):
-//  - тонкий чернильный след на canvas: линия с затуханием,
-//    градиент прибой (#0593C6) → пламя (#DB3996), при клике — брызги;
-//  - «перо» — ромбовидный наконечник, поворачивается по движению;
-//  - над интерактивом перо мягко сжимается, над полями ввода — каретка.
-// Никаких бегающих колец и обводок — только след и наконечник.
-// Слой всегда над карточками и модалками (z-index 9997+).
-// На touch-устройствах и при prefers-reduced-motion курсор не включается.
+// Курсор «перо» (без следа): один наконечник, который поворачивается
+// по движению — сам и есть курсор, никакой ленты за ним не бежит.
+// Над полями ввода перо уступает место мигающей каретке.
+// На touch-устройствах и при prefers-reduced-motion не включается.
 // ============================================================
 
-const TIDE = [5, 147, 198] as const;
-const FLAME = [219, 57, 150] as const;
-
-function mixColor(k: number, alpha: number): string {
-  const r = Math.round(TIDE[0] + (FLAME[0] - TIDE[0]) * k);
-  const g = Math.round(TIDE[1] + (FLAME[1] - TIDE[1]) * k);
-  const b = Math.round(TIDE[2] + (FLAME[2] - TIDE[2]) * k);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
-type Pt = { x: number; y: number; t: number };
-type Drop = { x: number; y: number; vx: number; vy: number; t: number };
-
 export default function InkCursor() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const nibRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLDivElement>(null);
 
@@ -37,28 +19,12 @@ export default function InkCursor() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!fine || reduced) return; // нативный курсор остаётся
 
-    const canvas = canvasRef.current;
     const nib = nibRef.current;
     const caret = caretRef.current;
-    if (!canvas || !nib || !caret) return;
+    if (!nib || !caret) return;
 
     document.documentElement.classList.add("has-cursor");
 
-    /* ---------- canvas: размер под devicePixelRatio ---------- */
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(window.innerWidth * dpr);
-      canvas.height = Math.round(window.innerHeight * dpr);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    /* ---------- состояние ---------- */
-    const points: Pt[] = [];
-    const drops: Drop[] = [];
     const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     let last = { x: pos.x, y: pos.y };
     let angle = -Math.PI / 2;
@@ -71,67 +37,20 @@ export default function InkCursor() {
 
     gsap.set([nib, caret], { x: pos.x, y: pos.y });
 
-    /* ---------- отрисовка каждого кадра ---------- */
-    const draw = () => {
-      const now = performance.now();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      // Чернильный след: сегменты с возрастом до 650 мс
-      const life = 650;
-      while (points.length && now - points[0].t > life) points.shift();
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1];
-        const b = points[i];
-        const k = i / points.length;
-        const alpha = (1 - (now - b.t) / life) * 0.85;
-        if (alpha <= 0) continue;
-        ctx.strokeStyle = mixColor(k, alpha);
-        ctx.lineWidth = 1 + 2.4 * k;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-
-      // Брызги от кликов
-      while (drops.length && now - drops[0].t > 620) drops.shift();
-      for (const d of drops) {
-        d.x += d.vx;
-        d.y += d.vy;
-        d.vx *= 0.92;
-        d.vy *= 0.92;
-        const alpha = 1 - (now - d.t) / 620;
-        ctx.fillStyle = mixColor(0.8, alpha * 0.7);
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, 1.6 + 2.4 * alpha, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    };
-    gsap.ticker.add(draw);
-
-    /* ---------- движение ---------- */
+    /* ---------- движение: перо доворачивается по ходу ---------- */
     const move = (e: MouseEvent) => {
       pos.x = e.clientX;
       pos.y = e.clientY;
-      points.push({ x: pos.x, y: pos.y, t: performance.now() });
-      if (points.length > 28) points.shift();
-
       const dx = pos.x - last.x;
       const dy = pos.y - last.y;
       if (Math.abs(dx) + Math.abs(dy) > 2.5) {
-        angleTarget = Math.atan2(dy, dx) + Math.PI / 2; // перо смотрит «носом» по ходу
+        angleTarget = Math.atan2(dy, dx) + Math.PI / 2;
         last = { x: pos.x, y: pos.y };
       }
-
       nibX(pos.x);
       nibY(pos.y);
       gsap.set(caret, { x: pos.x, y: pos.y });
 
-      // Плавный доворот пера
       let diff = angleTarget - angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -143,7 +62,8 @@ export default function InkCursor() {
     const applyMode = (next: typeof mode) => {
       if (next === mode) return;
       mode = next;
-      // перо: полноформатно в покое, мягко сжимается над интерактивом, исчезает в поле ввода
+      // перо: полноформатно в покое, мягко сжимается над интерактивом,
+      // исчезает в поле ввода — там его заменяет каретка
       gsap.to(nib, {
         scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.45,
         autoAlpha: mode === "field" ? 0 : 1,
@@ -174,24 +94,17 @@ export default function InkCursor() {
       applyMode("idle");
     };
 
-    /* ---------- клик: брызги чернил ---------- */
-    const down = (e: MouseEvent) => {
-      gsap.fromTo(nib, { scale: mode === "idle" ? 0.7 : 0.3 }, {
-        scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.45,
-        duration: 0.5,
-        ease: "elastic.out(1, 0.4)",
-      });
-      for (let i = 0; i < 7; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const v = 1.6 + Math.random() * 2.8;
-        drops.push({
-          x: e.clientX,
-          y: e.clientY,
-          vx: Math.cos(a) * v,
-          vy: Math.sin(a) * v,
-          t: performance.now(),
-        });
-      }
+    /* ---------- клик: тихое касание пера, без брызг ---------- */
+    const down = () => {
+      gsap.fromTo(
+        nib,
+        { scale: mode === "idle" ? 0.7 : 0.3 },
+        {
+          scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.45,
+          duration: 0.5,
+          ease: "elastic.out(1, 0.4)",
+        }
+      );
     };
 
     window.addEventListener("mousemove", move, { passive: true });
@@ -199,18 +112,15 @@ export default function InkCursor() {
     window.addEventListener("mousedown", down, { passive: true });
 
     return () => {
-      window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseover", over);
       window.removeEventListener("mousedown", down);
-      gsap.ticker.remove(draw);
       document.documentElement.classList.remove("has-cursor");
     };
   }, []);
 
   return (
     <>
-      <canvas ref={canvasRef} className="ink-canvas" aria-hidden="true" />
       <div ref={nibRef} className="ink-nib" aria-hidden="true">
         {/* Наконечник пера: ромб с прорезью, как у настоящей ручки */}
         <svg width="26" height="26" viewBox="0 0 26 26" fill="none">

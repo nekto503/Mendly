@@ -52,9 +52,9 @@ export default function Ritual() {
       const tweens = items.map((el) =>
         gsap.from(el, {
           autoAlpha: 0,
-          y: 44,
-          duration: 1,
-          ease: "power3.out",
+          y: 40,
+          duration: 1.3,
+          ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 86%", once: true },
         })
       );
@@ -91,12 +91,12 @@ export default function Ritual() {
       gsap.set(dotFills, { scaleX: 0 });
 
       const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
+        defaults: { ease: "power1.inOut" },
         scrollTrigger: {
           trigger: sec,
           start: "top top",
           end: "+=260%",
-          scrub: 1.2, // мягкое «догоняющее» сглаживание
+          scrub: 1.7, // долгое «догоняющее» сглаживание — склейки тают, а не щёлкают
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -108,25 +108,25 @@ export default function Ritual() {
         // Кристалл растёт и доворачивается
         .to(disc, { scale: 1.06, rotation: 7, y: 0, duration: 1.6, ease: "power1.inOut" }, 0)
         // Шаг 1
-        .to(steps[0], { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.12)
-        .to(dotFills[0], { scaleX: 1, duration: 0.3, ease: "none" }, 0.2)
+        .to(steps[0], { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.1)
+        .to(dotFills[0], { scaleX: 1, duration: 0.35, ease: "none" }, 0.2)
         // Смена на шаг 2: старый тает вверх, новый приезжает снизу
-        .to(steps[0], { autoAlpha: 0, y: -30, duration: 0.4, ease: "power2.in" }, 0.92)
-        .to(steps[1], { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, 1.12)
-        .to(dotFills[1], { scaleX: 1, duration: 0.3, ease: "none" }, 1.15)
+        .to(steps[0], { autoAlpha: 0, y: -26, duration: 0.55, ease: "power1.in" }, 0.88)
+        .to(steps[1], { autoAlpha: 1, y: 0, duration: 0.7, ease: "power2.out" }, 1.02)
+        .to(dotFills[1], { scaleX: 1, duration: 0.35, ease: "none" }, 1.15)
         // Шаг 3 — финальный, остаётся
-        .to(steps[1], { autoAlpha: 0, y: -30, duration: 0.4, ease: "power2.in" }, 1.92)
-        .to(steps[2], { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.12)
-        .to(dotFills[2], { scaleX: 1, duration: 0.3, ease: "none" }, 2.15)
+        .to(steps[1], { autoAlpha: 0, y: -26, duration: 0.55, ease: "power1.in" }, 1.88)
+        .to(steps[2], { autoAlpha: 1, y: 0, duration: 0.75, ease: "power2.out" }, 2.02)
+        .to(dotFills[2], { scaleX: 1, duration: 0.35, ease: "none" }, 2.15)
         // Тихая точка финала: кристалл чуть оседает
-        .to(disc, { scale: 1.02, duration: 0.5, ease: "sine.out" }, 2.3);
+        .to(disc, { scale: 1.02, duration: 0.7, ease: "sine.inOut" }, 2.25);
 
       // Появление сцены при въезде (до пина)
       const ent = gsap.from(".ritual-head", {
         autoAlpha: 0,
-        y: 44,
-        duration: 1.1,
-        ease: "power3.out",
+        y: 40,
+        duration: 1.4,
+        ease: "power2.out",
         scrollTrigger: { trigger: sec, start: "top 72%", once: true },
       });
 
@@ -172,7 +172,7 @@ export default function Ritual() {
             <div className="ritual-disc-wrap ritual-reveal" aria-hidden="true">
               <div ref={discRef} className="ritual-disc will-change-transform">
                 <Image
-                  src="/images/crystal.jpg"
+                  src="/images/crystal-glow.png"
                   alt=""
                   fill
                   sizes="(max-width: 767px) 70vw, 34vw"

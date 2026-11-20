@@ -48,9 +48,9 @@ export default function Moments() {
       const reveals = cards.map((el) =>
         gsap.from(el, {
           autoAlpha: 0,
-          y: 60,
-          duration: 1.2,
-          ease: "power3.out",
+          y: 56,
+          duration: 1.4,
+          ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 86%", once: true },
         })
       );
@@ -65,16 +65,16 @@ export default function Moments() {
             trigger: sec,
             start: "top bottom",
             end: "bottom top",
-            scrub: 1.2,
+            scrub: 1.5,
           },
         });
       });
 
       const label = gsap.from(".moments-label", {
         autoAlpha: 0,
-        y: 26,
-        duration: 1,
-        ease: "power3.out",
+        y: 24,
+        duration: 1.2,
+        ease: "power2.out",
         scrollTrigger: { trigger: sec, start: "top 84%", once: true },
       });
 
@@ -109,7 +109,7 @@ export default function Moments() {
               data-speed={f.speeds.y}
             >
               <div
-                className={`relative w-full overflow-hidden rounded-[22px] border border-[rgba(10,33,41,0.1)] shadow-[0_36px_80px_-42px_rgba(4,21,28,0.4)] ${f.ratio}`}
+                className={`relative w-full overflow-hidden rounded-[22px] border border-[color:rgba(var(--ink-rgb),0.1)] shadow-[0_36px_80px_-42px_rgba(4,21,28,0.4)] ${f.ratio}`}
               >
                 <Image
                   src={f.src}
@@ -119,7 +119,7 @@ export default function Moments() {
                   className="object-cover"
                 />
               </div>
-              <figcaption className="mt-4 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.22em] text-[rgba(10,33,41,0.55)]">
+              <figcaption className="mt-4 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.22em] text-[color:rgba(var(--ink-rgb),0.55)]">
                 {f.caption}
               </figcaption>
             </figure>
@@ -129,7 +129,7 @@ export default function Moments() {
         {/* Панорама во всю ширину контейнера */}
         <figure className="moment-card mt-14 md:mt-20" data-speed="1.4">
           <div
-            className={`relative w-full overflow-hidden rounded-[24px] border border-[rgba(10,33,41,0.1)] shadow-[0_40px_90px_-44px_rgba(4,21,28,0.42)] ${PANORAMA.ratio}`}
+            className={`relative w-full overflow-hidden rounded-[24px] border border-[color:rgba(var(--ink-rgb),0.1)] shadow-[0_40px_90px_-44px_rgba(4,21,28,0.42)] ${PANORAMA.ratio}`}
           >
             <Image
               src={PANORAMA.src}

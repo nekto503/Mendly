@@ -180,13 +180,13 @@ export default function SettingsModal() {
             {/* ---------- Внешний вид ---------- */}
             {section === "appearance" && (
               <section aria-label="Внешний вид">
-                <Row name="Тема" desc="Тёмная «глубина» или светлая «бумага» — как в Obsidian">
+                <Row name="Тема" desc="Светлая «бумага» или тёмная «глубина» — блокнот по умолчанию светлый">
                   <Seg<NbTheme>
                     label="Тема блокнота"
                     value={settings.theme}
                     options={[
-                      { value: "deep", label: "Глубина" },
-                      { value: "light", label: "Бумага" },
+                      { value: "light", label: "Бумага · светлая" },
+                      { value: "deep", label: "Глубина · тёмная" },
                     ]}
                     onChange={(theme) => update({ theme })}
                   />

@@ -59,8 +59,8 @@ export default function Tape() {
         gsap.from(el, {
           autoAlpha: 0,
           y: 48,
-          duration: 0.9,
-          ease: "power3.out",
+          duration: 1.2,
+          ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
         })
       );
@@ -84,7 +84,7 @@ export default function Tape() {
           trigger: sec,
           start: "top top",
           end: () => "+=" + dist(),
-          scrub: 1,
+          scrub: 1.5, // мягкое догоняющее сглаживание проезда
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -132,7 +132,7 @@ export default function Tape() {
   }, []);
 
   return (
-    <section ref={secRef} id="tape" className="tape relative overflow-hidden bg-deep text-paper">
+    <section ref={secRef} id="tape" className="tape relative overflow-hidden bg-deep text-frost">
       <div className="tape-pin md:flex md:h-screen md:items-center">
         <div
           ref={trackRef}

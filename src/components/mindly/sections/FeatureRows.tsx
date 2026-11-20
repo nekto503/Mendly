@@ -49,17 +49,17 @@ export default function FeatureRows() {
       const rows = gsap.utils.toArray<HTMLElement>(".row", sec);
       const tw = gsap.from(rows, {
         autoAlpha: 0,
-        y: 56,
-        stagger: 0.09,
-        duration: 1,
-        ease: "power3.out",
+        y: 48,
+        stagger: 0.11,
+        duration: 1.3,
+        ease: "power2.out",
         scrollTrigger: { trigger: listRef.current, start: "top 82%", once: true },
       });
       const label = gsap.from(".rows-label", {
         autoAlpha: 0,
-        y: 24,
-        duration: 0.8,
-        ease: "power3.out",
+        y: 22,
+        duration: 1.1,
+        ease: "power2.out",
         scrollTrigger: { trigger: sec, start: "top 84%", once: true },
       });
       return () => {

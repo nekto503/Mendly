@@ -27,7 +27,7 @@ export default function Manifest() {
         opacity: 1,
         stagger: 0.06,
         ease: "none",
-        scrollTrigger: { trigger: sec, start: "top 72%", end: "center 42%", scrub: true },
+        scrollTrigger: { trigger: sec, start: "top 72%", end: "center 42%", scrub: 0.9 },
       });
       return () => {
         split.revert();
@@ -39,7 +39,7 @@ export default function Manifest() {
   }, []);
 
   return (
-    <section ref={secRef} id="manifest" className="relative overflow-hidden bg-deep py-[16vh] text-paper">
+    <section ref={secRef} id="manifest" className="relative overflow-hidden bg-deep py-[16vh] text-frost">
       <div className="manifest-glow" aria-hidden="true" />
       <div className="u-container relative z-10">
         <h2 className="section-label">

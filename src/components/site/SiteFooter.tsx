@@ -41,11 +41,16 @@ export default function SiteFooter({ onNav, onOpenAuth, user }: Props) {
     { label: "Главная", action: () => onNav("home") },
     { label: "Возможности", action: () => onNav("features") },
     { label: "Блокнот", action: () => onNav("notebook") },
-    ...(user ? [] : [{ label: "Войти", action: () => onOpenAuth("login") }]),
+    ...(user
+      ? []
+      : [
+          { label: "Войти", action: () => onOpenAuth("login") },
+          { label: "Регистрация", action: () => onOpenAuth("register") },
+        ]),
   ];
 
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-white/10 bg-deep text-paper">
+    <footer className="relative mt-auto overflow-hidden border-t border-white/10 bg-deep text-frost">
       <div className="u-container py-16 md:py-20">
         <div ref={wordRef} className="footer-word" aria-hidden="true">
           MINDLY

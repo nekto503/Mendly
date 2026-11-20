@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
+import { TextEffect } from "@/components/core/text-effect";
 import type { PublicUser } from "@/components/notebook/types";
 import type { SiteView } from "./AppShell";
 
@@ -51,9 +52,9 @@ type Props = {
   onNavigate: (v: SiteView) => void;
 };
 
-// Страница входа и регистрации: почта + Google + GitHub.
-// Отдельный экран, а не модалка: из блокнота без аккаунта перебрасывает сюда.
-// Подтверждение провайдера в песочнице имитируется вторым шагом «выбор аккаунта».
+// Отдельные страницы входа и регистрации: вход — попасть в свой аккаунт,
+// регистрация — создать новый. Провайдеры Google и GitHub работают через
+// официальный OAuth; если ключи не настроены, включается демо-подтверждение.
 export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onNavigate }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,16 +63,23 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Второй шаг провайдера
+  // Демо-шаг провайдера (включается, если у провайдера нет настроенных ключей)
   const [provider, setProvider] = useState<Provider | null>(null);
   const [pEmail, setPEmail] = useState("");
   const [pName, setPName] = useState("");
   const [pBusy, setPBusy] = useState(false);
   const [pError, setPError] = useState<string | null>(null);
 
+  // Ошибка официального OAuth, вернувшего пользователя с message в хэше
+  const [oauthError, setOauthError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const m = window.location.hash.match(/[?&]error=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  });
+
   const emailRef = useRef<HTMLInputElement>(null);
 
-  // Смена вкладки извне — чистое состояние формы
+  // Смена экрана — чистое состояние формы и возврат к началу карточки
   useEffect(() => {
     setEmail("");
     setPassword("");
@@ -82,6 +90,13 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
     setPEmail("");
     setPName("");
     setPError(null);
+    setOauthError(null);
+    if (typeof window !== "undefined") {
+      if (/[?&]error=/.test(window.location.hash)) {
+        window.location.replace(window.location.hash.split("?")[0]);
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
     const t = window.setTimeout(() => emailRef.current?.focus(), 120);
     return () => window.clearTimeout(t);
   }, [tab]);
@@ -111,6 +126,30 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
     }
   };
 
+  // Кнопка провайдера: сначала пробуем официальный OAuth (редирект на его страницу),
+  // при отсутствии ключей показываем встроенный демо-шаг подтверждения
+  const startProvider = async (p: Provider) => {
+    setPError(null);
+    try {
+      const res = await fetch(`/api/auth/oauth/${p}`, { redirect: "manual" });
+      if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) {
+        window.location.href = `/api/auth/oauth/${p}`;
+        return;
+      }
+      const data = (await res.json()) as { demo?: boolean; error?: string };
+      if (data?.demo) {
+        setProvider(p);
+        setPEmail("");
+        setPName("");
+        return;
+      }
+      if (data?.error) toast.error(data.error);
+      setProvider(p);
+    } catch {
+      setProvider(p);
+    }
+  };
+
   const submitProvider = async (e: FormEvent) => {
     e.preventDefault();
     if (!provider || pBusy) return;
@@ -136,8 +175,13 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
     }
   };
 
+  const isLogin = tab === "login";
+
   return (
-    <section className="auth-page" aria-label={tab === "login" ? "Вход в MINDLY" : "Регистрация MINDLY"}>
+    <section
+      className="auth-page"
+      aria-label={isLogin ? "Вход в MINDLY" : "Регистрация MINDLY"}
+    >
       <div className="auth-page-glow" aria-hidden="true" />
       <div className="auth-card">
         {/* Левая панель с фото — только на десктопе */}
@@ -158,7 +202,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
         {/* Правая часть: форма */}
         <div className="relative p-7 sm:p-10">
           {provider ? (
-            /* ---------- Шаг 2: подтверждение провайдера ---------- */
+            /* ---------- Демо-подтверждение провайдера ---------- */
             <div>
               <button
                 type="button"
@@ -171,17 +215,20 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
                 <ArrowLeft className="h-4 w-4" /> назад
               </button>
               <div className="mt-5 flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(10,33,41,0.14)] bg-white">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[color:rgba(var(--ink-rgb),0.14)] bg-white">
                   {provider === "google" ? <GoogleMark /> : <GitHubMark />}
                 </span>
                 <div>
                   <h3 className="font-display text-2xl font-bold">Вход через {PROVIDER_NAME[provider]}</h3>
-                  <p className="mt-0.5 text-sm text-[rgba(10,33,41,0.6)]">Выбери аккаунт для продолжения</p>
+                  <p className="mt-0.5 text-sm text-[color:rgba(var(--ink-rgb),0.6)]">
+                    Подтверди аккаунт провайдера
+                  </p>
                 </div>
               </div>
-              <p className="mt-4 rounded-xl border border-[rgba(10,33,41,0.1)] bg-[rgba(5,147,198,0.06)] px-4 py-3 text-xs leading-relaxed text-[rgba(10,33,41,0.65)]">
-                Демо-режим: подтверждение провайдера имитируется. В боевом окружении здесь открывается
-                настоящий OAuth — достаточно добавить ключи провайдера.
+              <p className="mt-4 rounded-xl border border-[color:rgba(var(--ink-rgb),0.1)] bg-[rgba(5,147,198,0.06)] px-4 py-3 text-xs leading-relaxed text-[color:rgba(var(--ink-rgb),0.65)]">
+                Демо-режим: ключи {PROVIDER_NAME[provider]} не настроены в этом окружении. Добавь
+                GOOGLE_CLIENT_ID и GITHUB_CLIENT_ID — и кнопка начнёт уводить на официальную
+                страницу входа провайдера.
               </p>
               <form className="mt-5 flex flex-col gap-4" onSubmit={submitProvider}>
                 <label className="auth-field">
@@ -191,7 +238,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
                     type="email"
                     required
                     className="auth-input"
-                    placeholder="ты@почта.ru"
+                    placeholder="Введите почту"
                     value={pEmail}
                     onChange={(e) => setPEmail(e.target.value)}
                   />
@@ -213,7 +260,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
               </form>
             </div>
           ) : (
-            /* ---------- Шаг 1: почта или выбор провайдера ---------- */
+            /* ---------- Экран входа или регистрации ---------- */
             <div>
               <p className="logo">
                 MINDLY
@@ -221,7 +268,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
               </p>
 
               {fromNotebook && (
-                <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-[rgba(219,57,150,0.28)] bg-[rgba(219,57,150,0.07)] px-4 py-3 text-[13px] leading-relaxed text-[rgba(10,33,41,0.75)]">
+                <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-[rgba(219,57,150,0.28)] bg-[rgba(219,57,150,0.07)] px-4 py-3 text-[13px] leading-relaxed text-[color:rgba(var(--ink-rgb),0.75)]">
                   <NotebookPen className="mt-0.5 h-4 w-4 shrink-0 text-[#db3996]" />
                   <span>
                     Блокнот открывается после входа: так заметки синхронизируются между телефоном и
@@ -230,44 +277,28 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
                 </p>
               )}
 
-              <h3 className={`font-display text-[2rem] font-bold leading-tight ${fromNotebook ? "mt-4" : "mt-5"}`}>
-                {tab === "login" ? "С возвращением" : "Заведём блокнот"}
+              <h3
+                className={`font-display text-[2rem] font-bold leading-tight ${
+                  fromNotebook ? "mt-4" : "mt-5"
+                }`}
+              >
+                <TextEffect per="char" preset="fade" duration={0.32} stagger={0.6}>
+                  {isLogin ? "Вход в свой аккаунт" : "Создать свой аккаунт"}
+                </TextEffect>
               </h3>
-              <p className="mt-2 text-sm text-[rgba(10,33,41,0.6)]">
-                {tab === "login"
+              <p className="mt-2 text-sm text-[color:rgba(var(--ink-rgb),0.6)]">
+                {isLogin
                   ? "Заметки ждут там же, где ты их оставил."
                   : "Полминуты — и первое место для мысли готово."}
               </p>
 
-              {/* Переключатель Вход / Регистрация */}
-              <div className="auth-tabs mt-6" role="tablist" aria-label="Вход или регистрация">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "login"}
-                  className={tab === "login" ? "is-active" : ""}
-                  onClick={() => {
-                    onTabChange("login");
-                    setError(null);
-                  }}
-                >
-                  Вход
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "register"}
-                  className={tab === "register" ? "is-active" : ""}
-                  onClick={() => {
-                    onTabChange("register");
-                    setError(null);
-                  }}
-                >
-                  Регистрация
-                </button>
-              </div>
+              {oauthError && (
+                <p className="mt-4 rounded-xl border border-[rgba(219,57,150,0.3)] bg-[rgba(219,57,150,0.07)] px-4 py-3 text-[13px] leading-relaxed text-[color:rgba(var(--ink-rgb),0.75)]">
+                  {oauthError}
+                </p>
+              )}
 
-              <form className="mt-5 flex flex-col gap-4" onSubmit={submitEmail}>
+              <form className="mt-6 flex flex-col gap-4" onSubmit={submitEmail}>
                 {tab === "register" && (
                   <label className="auth-field">
                     <span>имя</span>
@@ -287,7 +318,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
                     type="email"
                     required
                     className="auth-input"
-                    placeholder="ты@почта.ru"
+                    placeholder="Введите почту"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -306,7 +337,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
                     />
                     <button
                       type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[rgba(10,33,41,0.45)] hover:text-ink"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:rgba(var(--ink-rgb),0.45)] hover:text-ink"
                       onClick={() => setShowPw((v) => !v)}
                       aria-label={showPw ? "Скрыть пароль" : "Показать пароль"}
                     >
@@ -316,42 +347,48 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
                 </label>
                 {error && <p className="text-sm font-medium text-[#c22e63]">{error}</p>}
                 <button type="submit" className="btn btn-flame w-full" disabled={busy}>
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : tab === "login" ? "Войти" : "Создать аккаунт"}
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : isLogin ? "Войти" : "Создать аккаунт"}
                 </button>
               </form>
 
-              <div className="auth-divider" aria-hidden="true">
+              {/* Перекрёстные ссылки между экранами — сразу под главной кнопкой */}
+              <p className="mt-4 text-center text-sm text-[color:rgba(var(--ink-rgb),0.65)]">
+                {isLogin ? "У вас нет аккаунта? " : "Уже есть аккаунт? "}
+                <button
+                  type="button"
+                  className="font-semibold text-[#db3996] underline-offset-4 hover:underline"
+                  onClick={() => onTabChange(isLogin ? "register" : "login")}
+                >
+                  {isLogin ? "Регистрация" : "Войти"}
+                </button>
+              </p>
+
+              <div className="auth-divider mt-9" aria-hidden="true">
                 <span>или продолжить через</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="mt-4 grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   className="auth-provider"
-                  onClick={() => {
-                    setProvider("google");
-                    setPEmail("");
-                  }}
+                  onClick={() => startProvider("google")}
                 >
                   <GoogleMark /> Google
                 </button>
                 <button
                   type="button"
                   className="auth-provider"
-                  onClick={() => {
-                    setProvider("github");
-                    setPEmail("");
-                  }}
+                  onClick={() => startProvider("github")}
                 >
                   <GitHubMark /> GitHub
                 </button>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                 <button type="button" className="auth-back" onClick={() => onNavigate("home")}>
                   <ArrowLeft className="h-4 w-4" /> на главную
                 </button>
-                <p className="text-right text-xs leading-relaxed text-[rgba(10,33,41,0.5)]">
+                <p className="text-right text-xs leading-relaxed text-[color:rgba(var(--ink-rgb),0.5)]">
                   Пароли хранятся в виде хешей,<br />заметки — только твои.
                 </p>
               </div>

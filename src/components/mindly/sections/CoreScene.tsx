@@ -80,8 +80,8 @@ export default function CoreScene() {
         gsap.from(el, {
           autoAlpha: 0,
           y: 48,
-          duration: 0.9,
-          ease: "power3.out",
+          duration: 1.2,
+          ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
         })
       );
@@ -119,12 +119,12 @@ export default function CoreScene() {
       const txts = gsap.utils.toArray<HTMLElement>(".phase-txt", sec);
 
       const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
+        defaults: { ease: "power1.inOut" },
         scrollTrigger: {
           trigger: sec,
           start: "top top",
           end: "+=300%",
-          scrub: 1,
+          scrub: 1.6, // долгое сглаживание — фазы перетекают одна в другую
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -143,12 +143,12 @@ export default function CoreScene() {
         .to(phoneNoteRef.current, { autoAlpha: 0.35, duration: 0.35 }, 0.96)
         .to(dotFills[0], { scaleX: 1, duration: 0.3, ease: "none" }, 0.08)
         // Фаза 2: markdown «рендерится» в красивый текст
-        .to(stage, { scale: 1.03, duration: 0.5 }, 1.0)
-        .to(".md-out .blk", { autoAlpha: 1, y: 0, stagger: 0.09, duration: 0.3, ease: "power3.out" }, 1.22)
+        .to(stage, { scale: 1.03, duration: 0.6 }, 1.0)
+        .to(".md-out .blk", { autoAlpha: 1, y: 0, stagger: 0.12, duration: 0.45, ease: "power2.out" }, 1.18)
         .to(dotFills[1], { scaleX: 1, duration: 0.3, ease: "none" }, 1.08)
         // Фаза 3: всплывают вложения — файлы и GitHub-ссылка
-        .to(stage, { scale: 1, duration: 0.5 }, 2.0)
-        .to(".chip", { autoAlpha: 1, scale: 1, y: 0, stagger: 0.12, duration: 0.35, ease: "back.out(2)" }, 2.15)
+        .to(stage, { scale: 1, duration: 0.6 }, 2.0)
+        .to(".chip", { autoAlpha: 1, scale: 1, y: 0, stagger: 0.14, duration: 0.5, ease: "back.out(1.4)" }, 2.12)
         .to(dotFills[2], { scaleX: 1, duration: 0.3, ease: "none" }, 2.08)
         // Фаза 4: выезжает PDF, сцена собирается в единую картину
         .fromTo(
@@ -161,23 +161,24 @@ export default function CoreScene() {
         .to(stage, { scale: 0.985, duration: 0.6 }, 3.5)
         .to(dotFills[3], { scaleX: 1, duration: 0.3, ease: "none" }, 3.08);
 
-      // Смена номера/заголовка/описания фазы: старый блок мягко тает вверх, новый плавно приезжает снизу
+      // Смена номера/заголовка/описания фазы: окна перекрываются — старый блок мягко тает вверх,
+      // новый начинает приезжать снизу ещё до того, как старый исчез
       [[0, 1, 1], [1, 2, 2], [2, 3, 3]].forEach(([a, b, at]) => {
-        tl.to(txts[a], { autoAlpha: 0, y: -22, duration: 0.42, ease: "power1.in" }, at - 0.2);
+        tl.to(txts[a], { autoAlpha: 0, y: -20, duration: 0.6, ease: "power1.in" }, at - 0.32);
         tl.fromTo(
           txts[b],
-          { autoAlpha: 0, y: 22 },
-          { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" },
-          at + 0.2
+          { autoAlpha: 0, y: 20 },
+          { autoAlpha: 1, y: 0, duration: 0.65, ease: "power2.out" },
+          at + 0.08
         );
       });
 
       // Появление сцены при въезде в секцию (до пина)
       const ent = gsap.from(".core-stage-wrap", {
         autoAlpha: 0,
-        y: 70,
-        duration: 1.1,
-        ease: "power3.out",
+        y: 64,
+        duration: 1.4,
+        ease: "power2.out",
         scrollTrigger: { trigger: sec, start: "top 70%", once: true },
       });
 

@@ -22,7 +22,7 @@ const HASHES: Record<SiteView, string> = {
   home: "#/",
   features: "#/features",
   notebook: "#/notebook",
-  auth: "#/auth",
+  auth: "#/auth/login",
 };
 
 function viewFromHash(): SiteView {
@@ -32,6 +32,12 @@ function viewFromHash(): SiteView {
   if (h.startsWith("#/notebook")) return "notebook";
   if (h.startsWith("#/auth")) return "auth";
   return "home";
+}
+
+// Экран входа и регистрации — отдельные адреса: #/auth/login и #/auth/register
+function authModeFromHash(): "login" | "register" {
+  if (typeof window === "undefined") return "login";
+  return window.location.hash.startsWith("#/auth/register") ? "register" : "login";
 }
 
 // Корневой оркестратор: вкладки продукта на единственном маршруте «/»,
@@ -87,14 +93,15 @@ export default function AppShell() {
     toast.success("Вы вышли из аккаунта — мысли остались на месте");
   }, []);
 
-  // «Войти» в шапке и подвале: открываем страницу входа с нужной вкладкой
-  const openAuth = useCallback(
-    (tab: "login" | "register") => {
+  // «Войти» и «Регистрация» в шапке и подвале: отдельные адреса для входа и создания аккаунта
+  const openAuth = useCallback((tab: "login" | "register") => {
+    const target = tab === "register" ? "#/auth/register" : "#/auth/login";
+    if (viewFromHash() === "auth" && authModeFromHash() === tab) {
       setAuthTab(tab);
-      setHashView("auth");
-    },
-    [setHashView]
-  );
+      return;
+    }
+    window.location.hash = target;
+  }, []);
 
   /* ---------- сессия ---------- */
   useEffect(() => {
@@ -107,8 +114,14 @@ export default function AppShell() {
   /* ---------- hash-роутинг вкладок ---------- */
   useEffect(() => {
     // Первый синхронизирующий кадр — в следующем тике, без каскада рендеров
-    const raf = requestAnimationFrame(() => setView(viewFromHash()));
-    const onHash = () => setView(viewFromHash());
+    const raf = requestAnimationFrame(() => {
+      setView(viewFromHash());
+      setAuthTab(authModeFromHash());
+    });
+    const onHash = () => {
+      setView(viewFromHash());
+      setAuthTab(authModeFromHash());
+    };
     window.addEventListener("hashchange", onHash);
     return () => {
       cancelAnimationFrame(raf);
@@ -246,10 +259,22 @@ export default function AppShell() {
 
   const isNotebook = effectiveView === "notebook";
 
-  // После успешного входа вид пересчитается сам: если хэш «#/notebook» — сразу блокнот
+  // После успешного входа вид пересчитается сам: если хэш «#/notebook» — сразу блокнот.
+  // Если пользователь входил со страницы входа/регистрации — провожаем его в блокнот
   const handleAuthed = useCallback((u: PublicUser) => {
     setUser(u);
+    if (window.location.hash.startsWith("#/auth")) {
+      window.location.hash = "#/notebook";
+    }
   }, []);
+
+  // Смена экрана вход/регистрация из самой формы — через отдельный адрес
+  const switchAuthTab = useCallback(
+    (tab: "login" | "register") => {
+      openAuth(tab);
+    },
+    [openAuth]
+  );
 
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -293,7 +318,7 @@ export default function AppShell() {
           <div ref={authWrapRef}>
             <AuthView
               tab={authTab}
-              onTabChange={setAuthTab}
+              onTabChange={switchAuthTab}
               fromNotebook={gatedToNotebook}
               onAuthed={handleAuthed}
               onNavigate={navigate}

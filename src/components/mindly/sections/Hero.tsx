@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap, SplitText } from "@/lib/gsap";
 import { IconSpark, IconArrowDown } from "../icons";
+import { TextEffect } from "@/components/core/text-effect";
 import type { PublicUser } from "@/components/notebook/types";
 
 type Props = {
@@ -121,7 +122,9 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
         <div>
           <p ref={overRef} className="hero-overline">
             <IconSpark />
-            заметки, которые всегда с тобой — в браузере
+            <TextEffect per="char" preset="fade" duration={0.4} delay={0.15}>
+              заметки, которые всегда с тобой — в браузере
+            </TextEffect>
           </p>
           <h1 ref={titleRef} className="hero-title" dangerouslySetInnerHTML={{ __html: TITLE_HTML }} />
           <p ref={subRef} className="hero-sub">
@@ -149,20 +152,20 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
           </div>
         </div>
 
-        {/* Фото-карточка: роза на голубом — воздух и палитра MINDLY.
-            Кадр показывается целиком, без обрезки (object-contain на подложке цвета фона снимка) */}
+        {/* Фото-карточка: светящийся блокнот в ярком небе — первый кадр, который цепляет взгляд.
+            Кадр показывается целиком, без обрезки (object-contain на подложке цвета неба снимка) */}
         <div ref={mediaRef} className="hero-media-wrap">
-          <div className="hero-media relative h-60 w-full overflow-hidden rounded-[26px] border border-[rgba(10,33,41,0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)] sm:h-72 lg:h-[58vh]">
+          <div className="hero-media relative h-60 w-full overflow-hidden rounded-[26px] border border-[color:rgba(var(--ink-rgb),0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)] sm:h-72 lg:h-[58vh]">
             <div
               className="absolute inset-0"
-              style={{ background: "linear-gradient(160deg, #c3d8e6 0%, #d7e6ef 55%, #c9dfe9 100%)" }}
+              style={{ background: "linear-gradient(165deg, #4a8ac2 0%, #63a0d2 48%, #a9c6e0 100%)" }}
               aria-hidden="true"
             />
             <div className="absolute inset-0 p-3 sm:p-4">
               <div className="relative h-full w-full overflow-hidden rounded-[18px]">
                 <Image
-                  src="/images/rose.jpg"
-                  alt="Розовый бутон на голубом небе — визуальный образ заметок MINDLY"
+                  src="/images/hero-bright.png"
+                  alt="Светящийся раскрытый блокнот парит в ярком небе с розовыми облаками — визуальный образ MINDLY"
                   fill
                   priority
                   sizes="(max-width: 1023px) 100vw, 44vw"

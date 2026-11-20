@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import ThemeProvider from "@/components/site/ThemeProvider";
 
 // Люкс-триада из гайда ui-ux-pro-max: Playfair Display + Inter + JetBrains Mono (все с кириллицей)
 const inter = Inter({
@@ -57,7 +58,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
         <Toaster position="bottom-right" />
       </body>
     </html>

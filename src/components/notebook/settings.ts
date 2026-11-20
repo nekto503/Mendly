@@ -31,7 +31,9 @@ export type NotebookSettings = {
 };
 
 export const DEFAULT_SETTINGS: NotebookSettings = {
-  theme: "deep",
+  // Блокнот по умолчанию светлый — «бумага»: дружелюбнее для новых пользователей;
+  // тёмная «глубина» остаётся доступной в настройках внешнего вида
+  theme: "light",
   accent: "#db3996",
   glass: true,
   bgImage: "none",
@@ -74,7 +76,8 @@ function sanitize(raw: unknown): NotebookSettings {
   };
   const modes: EditorMode[] = ["edit", "split", "read"];
   return {
-    theme: src.theme === "light" ? "light" : "deep",
+    // Без сохранённых настроек блокнот всегда открывается светлым — «бумага»
+    theme: src.theme === "light" ? "light" : src.theme === "deep" ? "deep" : "light",
     accent: typeof src.accent === "string" && /^#[0-9a-fA-F]{3,8}$/.test(src.accent) ? src.accent : DEFAULT_SETTINGS.accent,
     glass: typeof src.glass === "boolean" ? src.glass : DEFAULT_SETTINGS.glass,
     bgImage: BG_IMAGES.some((b) => b.value === src.bgImage) ? (src.bgImage as NbBgImage) : "none",

@@ -127,12 +127,15 @@
    Шрифты: Playfair Display + Inter + JetBrains Mono (гайд ui-ux-pro-max)
    ============================================================ */
 @theme inline {
-  --color-paper: #fcffff;
-  --color-ink: #0a2129;
-  --color-deep: #04151c;
-  --color-deep2: #072531;
-  --color-flame: #db3996;
-  --color-tide: #0593c6;
+  /* Токены привязаны к переменным, а не к константам: тема переключается
+     классом .dark на <html>, и все утилиты bg-paper / text-ink / bg-deep следуют за ней */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-deep: var(--deep);
+  --color-deep2: var(--deep2);
+  --color-flame: var(--flame);
+  --color-tide: var(--tide);
+  --color-frost: var(--frost);
   --font-display: var(--font-playfair);
   --font-mono: var(--font-jbmono);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -143,9 +146,14 @@
   --tide: #0593c6;
   --ink: #0a2129;
   --paper: #fcffff;
+  --frost: #fcffff; /* светлый текст поверх тёмных поверхностей — в обеих темах */
   --deep: #04151c;
-  --line: rgba(10, 33, 41, 0.14);
+  --deep2: #072531;
+  --line: rgba(var(--ink-rgb), 0.14);
   --line-inv: rgba(252, 255, 255, 0.14);
+  /* RGB-тройка «чернил» для rgba-подложек: в тёмной теме чернила становятся светлыми */
+  --ink-rgb: 10, 33, 41;
+  --paper-rgb: 252, 255, 255;
   /* Переменные блокнота в тёмной теме — на корне документа,
      чтобы порталы Radix (шторка, меню) получали их вне .nb-root */
   --nb-line: rgba(252, 255, 255, 0.08);
@@ -158,16 +166,28 @@
   --nb-bg: #04151c;
 }
 
+/* ТЁМНАЯ ТЕМА САЙТА: бумага темнеет, чернила светлеют, акценты остаются пламя/прибой.
+   Поверхности «глубины» (deep) чуть смещаются, чтобы панели читались на тёмном фоне */
+.dark {
+  --ink: #e8f4f8;
+  --paper: #04151c;
+  --deep: #02090d;
+  --deep2: #061219;
+  --line: rgba(232, 244, 248, 0.16);
+  --ink-rgb: 232, 244, 248;
+  --paper-rgb: 4, 21, 28;
+}
+
 html {
   scroll-behavior: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(10, 33, 41, 0.35) transparent;
+  scrollbar-color: rgba(var(--ink-rgb), 0.35) transparent;
 }
 html::-webkit-scrollbar {
   width: 8px;
 }
 html::-webkit-scrollbar-thumb {
-  background: rgba(10, 33, 41, 0.3);
+  background: rgba(var(--ink-rgb), 0.3);
   border-radius: 99px;
 }
 html::-webkit-scrollbar-track {
@@ -242,12 +262,6 @@ html.lock-scroll {
 .has-cursor [role="button"] {
   cursor: none;
 }
-.ink-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 9997;
-  pointer-events: none;
-}
 .ink-nib {
   position: fixed;
   top: 0;
@@ -282,7 +296,6 @@ html.lock-scroll {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ink-canvas,
   .ink-nib,
   .ink-caret {
     display: none;
@@ -295,7 +308,7 @@ html.lock-scroll {
   inset: 0;
   z-index: 90;
   background: var(--deep);
-  color: var(--paper);
+  color: var(--frost);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -371,14 +384,15 @@ html.lock-scroll {
     border-color 0.45s ease;
 }
 /* После скролла — светлое стекло: белесая подложка, мягкий blur и тень.
-   Текст остаётся тёмным — панель «светлее» прежней */
+   Текст остаётся тёмным — панель «светлее» прежней.
+   Подложка привязана к var(--paper): в тёмной теме стекло темнеет само */
 .site-header.is-scrolled {
-  background: color-mix(in srgb, #fcffff 62%, transparent);
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
-  border-bottom-color: rgba(10, 33, 41, 0.08);
+  border-bottom-color: rgba(var(--ink-rgb), 0.08);
   box-shadow:
-    inset 0 1px 0 rgba(252, 255, 255, 0.75),
+    inset 0 1px 0 rgba(252, 255, 255, 0.12),
     0 14px 40px -22px rgba(4, 21, 28, 0.28);
 }
 .nav-link {
@@ -440,12 +454,12 @@ html.lock-scroll {
   box-shadow: 0 14px 44px -14px rgba(219, 57, 150, 0.6);
 }
 .btn-ghost {
-  border: 1px solid rgba(10, 33, 41, 0.28);
+  border: 1px solid rgba(var(--ink-rgb), 0.28);
   color: var(--ink);
 }
 .btn-ghost:hover {
   border-color: var(--ink);
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
 }
 .btn-flame {
   background: var(--flame);
@@ -465,7 +479,7 @@ html.lock-scroll {
   text-transform: uppercase;
   letter-spacing: 0.2em;
   padding: 12px 22px;
-  border: 1px solid rgba(10, 33, 41, 0.3);
+  border: 1px solid rgba(var(--ink-rgb), 0.3);
   border-radius: 999px;
   transition:
     background-color 0.35s ease,
@@ -473,7 +487,7 @@ html.lock-scroll {
     border-color 0.35s ease;
 }
 .site-header.is-scrolled .btn-mini {
-  border-color: rgba(10, 33, 41, 0.22);
+  border-color: rgba(var(--ink-rgb), 0.22);
 }
 .btn-mini:hover {
   background: var(--flame);
@@ -538,7 +552,7 @@ html.lock-scroll {
   line-height: 1;
   letter-spacing: 0.1em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(10, 33, 41, 0.12);
+  -webkit-text-stroke: 1.5px rgba(var(--ink-rgb), 0.12);
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
@@ -552,7 +566,7 @@ html.lock-scroll {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  color: rgba(10, 33, 41, 0.6);
+  color: rgba(var(--ink-rgb), 0.6);
 }
 .hero-overline svg {
   width: 14px;
@@ -579,7 +593,7 @@ html.lock-scroll {
   max-width: 560px;
   font-size: clamp(16px, 1.4vw, 19px);
   line-height: 1.65;
-  color: rgba(10, 33, 41, 0.72);
+  color: rgba(var(--ink-rgb), 0.72);
 }
 .hero-actions {
   margin-top: 44px;
@@ -600,7 +614,7 @@ html.lock-scroll {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.4em;
-  color: rgba(10, 33, 41, 0.5);
+  color: rgba(var(--ink-rgb), 0.5);
 }
 .hint-line {
   width: 1px;
@@ -733,7 +747,7 @@ html.lock-scroll {
   max-width: 440px;
   font-size: 16px;
   line-height: 1.65;
-  color: rgba(10, 33, 41, 0.68);
+  color: rgba(var(--ink-rgb), 0.68);
 }
 .phase-art {
   display: none;
@@ -756,7 +770,7 @@ html.lock-scroll {
   position: relative;
   width: 34px;
   height: 2px;
-  background: rgba(10, 33, 41, 0.14);
+  background: rgba(var(--ink-rgb), 0.14);
   overflow: hidden;
 }
 .phase-dots .dot-fill {
@@ -775,21 +789,24 @@ html.lock-scroll {
   will-change: transform;
 }
 .stage-browser {
+  /* Макет-макет «браузера» всегда бумажно-белый: внутри него чернила фиксированы,
+     чтобы в тёмной теме сайта текст на белых карточках оставался тёмным */
+  --ink-rgb: 10, 33, 41;
   position: absolute;
   left: 5%;
   top: 11%;
   width: 62%;
   background: #fff;
-  border: 1px solid rgba(10, 33, 41, 0.12);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
   border-radius: 18px;
-  box-shadow: 0 40px 90px -34px rgba(10, 33, 41, 0.28);
+  box-shadow: 0 40px 90px -34px rgba(var(--ink-rgb), 0.28);
   overflow: hidden;
 }
 .stage-tabs {
   display: flex;
   gap: 6px;
   padding: 10px 14px 0;
-  background: rgba(10, 33, 41, 0.03);
+  background: rgba(var(--ink-rgb), 0.03);
 }
 .tab {
   display: inline-flex;
@@ -798,11 +815,11 @@ html.lock-scroll {
   font-size: 11px;
   font-weight: 600;
   padding: 8px 12px;
-  border: 1px solid rgba(10, 33, 41, 0.12);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   background: #fff;
-  color: rgba(10, 33, 41, 0.65);
+  color: rgba(var(--ink-rgb), 0.65);
   transition:
     background-color 0.4s ease,
     color 0.4s ease,
@@ -828,24 +845,24 @@ html.lock-scroll {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-top: 1px solid rgba(10, 33, 41, 0.08);
-  border-bottom: 1px solid rgba(10, 33, 41, 0.08);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.08);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.08);
 }
 .bar-dots i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(10, 33, 41, 0.15);
+  background: rgba(var(--ink-rgb), 0.15);
   display: inline-block;
   margin-right: 4px;
 }
 .url {
   font-family: var(--font-jbmono);
   font-size: 10px;
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   padding: 4px 12px;
   border-radius: 99px;
-  color: rgba(10, 33, 41, 0.6);
+  color: rgba(var(--ink-rgb), 0.6);
 }
 .stage-body {
   padding: 18px;
@@ -860,7 +877,7 @@ html.lock-scroll {
   font-family: var(--font-jbmono);
   font-size: 11px;
   line-height: 2;
-  color: rgba(10, 33, 41, 0.55);
+  color: rgba(var(--ink-rgb), 0.55);
   white-space: nowrap;
 }
 .md-out .blk {
@@ -878,7 +895,7 @@ html.lock-scroll {
   padding-left: 14px;
   position: relative;
   margin-top: 6px;
-  color: rgba(10, 33, 41, 0.8);
+  color: rgba(var(--ink-rgb), 0.8);
 }
 .md-li::before {
   content: "";
@@ -927,9 +944,9 @@ html.lock-scroll {
   font-weight: 600;
   padding: 7px 12px;
   border-radius: 99px;
-  border: 1px solid rgba(10, 33, 41, 0.15);
+  border: 1px solid rgba(var(--ink-rgb), 0.15);
   background: #fff;
-  color: rgba(10, 33, 41, 0.75);
+  color: rgba(var(--ink-rgb), 0.75);
   will-change: transform;
 }
 .chip.gh {
@@ -938,15 +955,16 @@ html.lock-scroll {
   color: #045e80;
 }
 .stage-phone {
+  --ink-rgb: 10, 33, 41;
   position: absolute;
   right: 3%;
   top: 5%;
   width: 21%;
   aspect-ratio: 9 / 18.5;
   background: #fff;
-  border: 1px solid rgba(10, 33, 41, 0.12);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
   border-radius: 26px;
-  box-shadow: 0 40px 80px -34px rgba(10, 33, 41, 0.32);
+  box-shadow: 0 40px 80px -34px rgba(var(--ink-rgb), 0.32);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -955,13 +973,13 @@ html.lock-scroll {
   width: 36%;
   height: 5px;
   border-radius: 99px;
-  background: rgba(10, 33, 41, 0.15);
+  background: rgba(var(--ink-rgb), 0.15);
   margin: 0 auto;
 }
 .phone-note {
   margin-top: 20px;
-  background: rgba(10, 33, 41, 0.03);
-  border: 1px solid rgba(10, 33, 41, 0.1);
+  background: rgba(var(--ink-rgb), 0.03);
+  border: 1px solid rgba(var(--ink-rgb), 0.1);
   border-radius: 12px;
   padding: 12px;
   display: flex;
@@ -979,6 +997,7 @@ html.lock-scroll {
   color: var(--flame);
 }
 .fly-note {
+  --ink-rgb: 10, 33, 41;
   position: absolute;
   right: 5.5%;
   top: 14%;
@@ -996,15 +1015,16 @@ html.lock-scroll {
   will-change: transform;
 }
 .stage-pdf {
+  --ink-rgb: 10, 33, 41;
   position: absolute;
   left: 0;
   bottom: 3%;
   width: 24%;
   aspect-ratio: 3 / 4;
   background: #fff;
-  border: 1px solid rgba(10, 33, 41, 0.12);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
   border-radius: 12px;
-  box-shadow: 0 30px 70px -30px rgba(10, 33, 41, 0.3);
+  box-shadow: 0 30px 70px -30px rgba(var(--ink-rgb), 0.3);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1142,7 +1162,7 @@ html.lock-scroll {
   margin-top: 18px;
   font-size: 15px;
   line-height: 1.65;
-  color: rgba(10, 33, 41, 0.65);
+  color: rgba(var(--ink-rgb), 0.65);
   max-width: 36ch;
 }
 
@@ -1201,7 +1221,7 @@ html.lock-scroll {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  color: rgba(10, 33, 41, 0.55);
+  color: rgba(var(--ink-rgb), 0.55);
   transition: color 0.35s ease;
 }
 @media (max-width: 640px) {
@@ -1210,7 +1230,7 @@ html.lock-scroll {
   }
 }
 .row:hover .row-tag {
-  color: rgba(252, 255, 255, 0.65);
+  color: rgba(var(--paper-rgb), 0.65);
 }
 .row:hover .row-idx {
   color: var(--paper);
@@ -1220,7 +1240,7 @@ html.lock-scroll {
   height: 22px;
   flex-shrink: 0;
   align-self: center;
-  color: rgba(10, 33, 41, 0.4);
+  color: rgba(var(--ink-rgb), 0.4);
   transition:
     color 0.35s ease,
     transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
@@ -1238,7 +1258,7 @@ html.lock-scroll {
   padding: 18px;
   border-radius: 20px;
   background: var(--deep);
-  color: var(--paper);
+  color: var(--frost);
   border: 1px solid var(--line-inv);
   box-shadow: 0 40px 90px -30px rgba(4, 21, 28, 0.55);
   opacity: 0;
@@ -1312,7 +1332,7 @@ html.lock-scroll {
   border-radius: 999px;
   background: rgba(252, 255, 255, 0.05);
   border: 1px solid rgba(252, 255, 255, 0.16);
-  color: var(--paper);
+  color: var(--frost);
   font-size: 15px;
   transition:
     border-color 0.3s ease,
@@ -1548,10 +1568,10 @@ html.lock-scroll {
 }
 .btn-ghost-inv {
   border: 1px solid rgba(252, 255, 255, 0.3);
-  color: var(--paper);
+  color: var(--frost);
 }
 .btn-ghost-inv:hover {
-  border-color: var(--paper);
+  border-color: var(--frost);
   background: rgba(252, 255, 255, 0.08);
 }
 .burger {
@@ -1561,7 +1581,7 @@ html.lock-scroll {
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  border: 1px solid rgba(10, 33, 41, 0.28);
+  border: 1px solid rgba(var(--ink-rgb), 0.28);
   color: inherit;
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
@@ -1571,7 +1591,7 @@ html.lock-scroll {
   }
 }
 .site-header.is-scrolled .burger {
-  border-color: rgba(10, 33, 41, 0.22);
+  border-color: rgba(var(--ink-rgb), 0.22);
 }
 .burger:hover {
   background: rgba(219, 57, 150, 0.1);
@@ -1583,11 +1603,11 @@ html.lock-scroll {
   gap: 9px;
   padding: 5px 10px 5px 5px;
   border-radius: 999px;
-  border: 1px solid rgba(10, 33, 41, 0.16);
+  border: 1px solid rgba(var(--ink-rgb), 0.16);
   transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 .site-header.is-scrolled .user-chip {
-  border-color: rgba(10, 33, 41, 0.2);
+  border-color: rgba(var(--ink-rgb), 0.2);
 }
 .user-chip:hover {
   border-color: var(--flame);
@@ -1639,7 +1659,7 @@ html.lock-scroll {
   border: 1px solid rgba(252, 255, 255, 0.22);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  color: var(--paper);
+  color: var(--frost);
   font-family: var(--font-jbmono);
   font-size: 10px;
   text-transform: uppercase;
@@ -1660,7 +1680,7 @@ html.lock-scroll {
   padding: 7px 13px;
   border-radius: 999px;
   background: rgba(252, 255, 255, 0.88);
-  color: var(--ink);
+  color: #0a2129;
   font-family: var(--font-jbmono);
   font-size: 10px;
   text-transform: uppercase;
@@ -1740,7 +1760,7 @@ html.lock-scroll {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1px solid rgba(10, 33, 41, 0.16);
+  border: 1px solid rgba(var(--ink-rgb), 0.16);
   color: var(--ink);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
@@ -1756,7 +1776,7 @@ html.lock-scroll {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: rgba(10, 33, 41, 0.55);
+  color: rgba(var(--ink-rgb), 0.55);
   transition: color 0.3s ease;
 }
 .auth-back:hover {
@@ -1768,18 +1788,18 @@ html.lock-scroll {
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
 }
 .auth-tabs button {
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 13.5px;
   font-weight: 600;
-  color: rgba(10, 33, 41, 0.55);
+  color: rgba(var(--ink-rgb), 0.55);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 .auth-tabs button.is-active {
-  background: #fff;
+  background: rgba(var(--ink-rgb), 0.06);
   color: var(--ink);
   box-shadow: 0 6px 18px -8px rgba(4, 21, 28, 0.35);
 }
@@ -1793,13 +1813,13 @@ html.lock-scroll {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.24em;
-  color: rgba(10, 33, 41, 0.55);
+  color: rgba(var(--ink-rgb), 0.55);
 }
 .auth-input {
   width: 100%;
-  border: 1px solid rgba(10, 33, 41, 0.16);
+  border: 1px solid rgba(var(--ink-rgb), 0.16);
   border-radius: 13px;
-  background: #fff;
+  background: rgba(var(--ink-rgb), 0.05);
   padding: 13px 16px;
   font-size: 15px;
   color: var(--ink);
@@ -1811,7 +1831,7 @@ html.lock-scroll {
   box-shadow: 0 0 0 3px rgba(219, 57, 150, 0.14);
 }
 .auth-input::placeholder {
-  color: rgba(10, 33, 41, 0.35);
+  color: rgba(var(--ink-rgb), 0.35);
 }
 .auth-divider {
   display: flex;
@@ -1822,14 +1842,14 @@ html.lock-scroll {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.22em;
-  color: rgba(10, 33, 41, 0.45);
+  color: rgba(var(--ink-rgb), 0.45);
 }
 .auth-divider::before,
 .auth-divider::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(10, 33, 41, 0.12);
+  background: rgba(var(--ink-rgb), 0.12);
 }
 .auth-provider {
   display: inline-flex;
@@ -1838,13 +1858,13 @@ html.lock-scroll {
   gap: 10px;
   padding: 12px 16px;
   border-radius: 13px;
-  border: 1px solid rgba(10, 33, 41, 0.16);
+  border: 1px solid rgba(var(--ink-rgb), 0.16);
   font-weight: 600;
   font-size: 14px;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 .auth-provider:hover {
-  border-color: rgba(10, 33, 41, 0.4);
+  border-color: rgba(var(--ink-rgb), 0.4);
   box-shadow: 0 10px 26px -14px rgba(4, 21, 28, 0.5);
 }
 
@@ -1914,13 +1934,13 @@ html.nb-lock body {
 /* Порталы Radix (шторка сайдбара и меню) рендерятся вне .nb-root —
    дублируем переменные темы на html, чтобы они доходили куда угодно */
 html[data-nb-theme="light"] {
-  --nb-line: rgba(10, 33, 41, 0.12);
+  --nb-line: rgba(var(--ink-rgb), 0.12);
   --nb-panel: #eef4f6;
   --nb-panel-2: #f7fafb;
-  --nb-muted: rgba(10, 33, 41, 0.58);
+  --nb-muted: rgba(var(--ink-rgb), 0.58);
   --nb-text: #10242c;
-  --nb-faint: rgba(10, 33, 41, 0.42);
-  --nb-hover: rgba(10, 33, 41, 0.07);
+  --nb-faint: rgba(var(--ink-rgb), 0.42);
+  --nb-hover: rgba(var(--ink-rgb), 0.07);
   --nb-bg: #e7eff2;
 }
 
@@ -1987,6 +2007,7 @@ html[data-nb-theme="light"] {
   display: none;
 }
 .nb-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2772,8 +2793,8 @@ html[data-nb-theme="light"] {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(252, 255, 255, 0.86) 0%, rgba(252, 255, 255, 0.55) 42%, rgba(252, 255, 255, 0.82) 100%),
-    radial-gradient(ellipse at 50% 46%, rgba(252, 255, 255, 0.2), transparent 70%);
+    linear-gradient(180deg, rgba(var(--paper-rgb), 0.86) 0%, rgba(var(--paper-rgb), 0.55) 42%, rgba(var(--paper-rgb), 0.82) 100%),
+    radial-gradient(ellipse at 50% 46%, rgba(var(--paper-rgb), 0.2), transparent 70%);
 }
 .ritual-stage {
   display: flex;
@@ -2806,7 +2827,7 @@ html[data-nb-theme="light"] {
   aspect-ratio: 1;
   border-radius: 999px;
   overflow: hidden;
-  border: 1px solid rgba(10, 33, 41, 0.14);
+  border: 1px solid rgba(var(--ink-rgb), 0.14);
   box-shadow: 0 60px 120px -50px rgba(4, 21, 28, 0.55);
 }
 .ritual-halo {
@@ -2851,7 +2872,7 @@ html[data-nb-theme="light"] {
   max-width: 46ch;
   font-size: clamp(15px, 1.3vw, 17.5px);
   line-height: 1.7;
-  color: rgba(10, 33, 41, 0.72);
+  color: rgba(var(--ink-rgb), 0.72);
 }
 .ritual-progress {
   display: none;
@@ -2866,7 +2887,7 @@ html[data-nb-theme="light"] {
   position: relative;
   width: 44px;
   height: 2px;
-  background: rgba(10, 33, 41, 0.14);
+  background: rgba(var(--ink-rgb), 0.14);
   overflow: hidden;
   border-radius: 99px;
 }
@@ -3200,22 +3221,39 @@ html[data-nb-theme="light"] {
 /* ============================================================
    Светлая тема блокнота — «бумага»: переопределяем палитру панелей
    ============================================================ */
-.nb-root[data-theme="light"] {
+/* Переменные на html — их получают и порталы Radix (шторка, меню, палитра).
+   Чернила внутри блокнота закреплены: светлый блокнот всегда тёмный текст,
+   тёмный блокнот всегда светлый — независимо от темы сайта */
+html[data-nb-theme="light"] {
+  --ink-rgb: 10, 33, 41;
   --nb-line: rgba(10, 33, 41, 0.12);
-  --nb-panel: #eef4f6;
-  --nb-panel-2: #f7fafb;
+  --nb-panel: #ffffff;
+  --nb-panel-2: #f4f8fa;
   --nb-muted: rgba(10, 33, 41, 0.58);
   --nb-text: #10242c;
   --nb-faint: rgba(10, 33, 41, 0.42);
   --nb-hover: rgba(10, 33, 41, 0.07);
-  --nb-bg: #e7eff2;
+  --nb-bg: #f2f7fa;
+}
+html[data-nb-theme="deep"] {
+  --ink-rgb: 232, 244, 248;
+}
+.nb-root[data-theme="light"] {
+  --nb-line: rgba(10, 33, 41, 0.12);
+  --nb-panel: #ffffff;
+  --nb-panel-2: #f4f8fa;
+  --nb-muted: rgba(10, 33, 41, 0.58);
+  --nb-text: #10242c;
+  --nb-faint: rgba(10, 33, 41, 0.42);
+  --nb-hover: rgba(10, 33, 41, 0.07);
+  --nb-bg: #f2f7fa;
 }
 .nb-root[data-theme="light"] .nb-tabbar {
-  background: color-mix(in srgb, #f7fafb 88%, transparent);
+  background: color-mix(in srgb, #f4f8fa 88%, transparent);
   border-bottom-color: var(--nb-line);
 }
 .nb-root[data-theme="light"] .nb-tab:hover {
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   color: var(--nb-text);
 }
 .nb-root[data-theme="light"] .nb-tab.is-active {
@@ -3223,6 +3261,17 @@ html[data-nb-theme="light"] {
   border-color: var(--nb-line);
   color: var(--nb-text);
   box-shadow: 0 -8px 18px -14px rgba(219, 57, 150, 0.4);
+}
+/* Активная вкладка файла получает акцентную черту сверху — понятнее, где ты сейчас */
+.nb-root[data-theme="light"] .nb-tab.is-active::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  background: var(--flame);
 }
 .nb-root[data-theme="light"] .nb-burger,
 .nb-root[data-theme="light"] .nb-icon-btn {
@@ -3237,7 +3286,7 @@ html[data-nb-theme="light"] {
   color: var(--nb-muted);
 }
 .nb-root[data-theme="light"] .nb-sidebar {
-  background: color-mix(in srgb, #eef4f6 88%, transparent);
+  background: color-mix(in srgb, #ffffff 82%, transparent);
 }
 .nb-root[data-theme="light"] .nb-search {
   background: rgba(255, 255, 255, 0.75);
@@ -3256,19 +3305,20 @@ html[data-nb-theme="light"] {
   color: var(--nb-muted);
 }
 .nb-root[data-theme="light"] .nb-item:hover {
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   color: var(--nb-text);
 }
 .nb-root[data-theme="light"] .nb-item.is-active {
   background: rgba(219, 57, 150, 0.09);
   color: var(--nb-text);
+  box-shadow: inset 2px 0 0 0 var(--flame);
 }
 .nb-root[data-theme="light"] .nb-item-act {
   color: var(--nb-muted);
 }
 .nb-root[data-theme="light"] .nb-item-act:hover {
   color: var(--nb-text);
-  background: rgba(10, 33, 41, 0.07);
+  background: rgba(var(--ink-rgb), 0.07);
 }
 .nb-root[data-theme="light"] .nb-folder-add input,
 .nb-root[data-theme="light"] .nb-folder-rename {
@@ -3286,7 +3336,7 @@ html[data-nb-theme="light"] {
   border-color: rgba(5, 147, 198, 0.5);
 }
 .nb-root[data-theme="light"] .nb-user {
-  background: color-mix(in srgb, #e2ebef 70%, transparent);
+  background: color-mix(in srgb, #f4f8fa 70%, transparent);
 }
 .nb-root[data-theme="light"] .nb-breadcrumb {
   color: var(--nb-muted);
@@ -3295,7 +3345,7 @@ html[data-nb-theme="light"] {
   color: var(--nb-text);
 }
 .nb-root[data-theme="light"] .nb-title-input::placeholder {
-  color: rgba(10, 33, 41, 0.35);
+  color: rgba(var(--ink-rgb), 0.35);
 }
 .nb-root[data-theme="light"] .nb-mode-btn {
   color: var(--nb-muted);
@@ -3322,7 +3372,7 @@ html[data-nb-theme="light"] {
   color: var(--nb-text);
 }
 .nb-root[data-theme="light"] .nb-editor::placeholder {
-  color: rgba(10, 33, 41, 0.3);
+  color: rgba(var(--ink-rgb), 0.3);
 }
 .nb-root[data-theme="light"] .md-body {
   color: rgba(16, 36, 44, 0.88);
@@ -3367,15 +3417,15 @@ html[data-nb-theme="light"] {
   color: #045e80 !important;
 }
 .nb-root[data-theme="light"] .md-att {
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   color: var(--nb-text) !important;
 }
 .nb-root[data-theme="light"] .md-gh {
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   color: var(--nb-text) !important;
 }
 .nb-root[data-theme="light"] .nb-aside {
-  background: color-mix(in srgb, #eef4f6 60%, transparent);
+  background: color-mix(in srgb, #ffffff 62%, transparent);
 }
 .nb-root[data-theme="light"] .nb-props dt {
   color: var(--nb-muted);
@@ -3391,11 +3441,11 @@ html[data-nb-theme="light"] {
   background: rgba(219, 57, 150, 0.08);
 }
 .nb-root[data-theme="light"] .nb-code-view {
-  background: rgba(10, 33, 41, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   color: #10242c;
 }
 .nb-root[data-theme="light"] .nb-sheet-sidebar {
-  background: #eef4f6;
+  background: #f4f8fa;
 }
 
 /* Размер шрифта и интервал редактора из настроек */
@@ -3406,10 +3456,10 @@ html[data-nb-theme="light"] {
 
 /* Призрачные кнопки в светлой теме блокнота — тёмная обводка вместо белой */
 .nb-root[data-theme="light"] .btn-ghost-inv {
-  border-color: rgba(10, 33, 41, 0.3);
+  border-color: rgba(var(--ink-rgb), 0.3);
   color: var(--nb-text);
 }
 .nb-root[data-theme="light"] .btn-ghost-inv:hover {
   border-color: var(--nb-text);
-  background: rgba(10, 33, 41, 0.06);
+  background: rgba(var(--ink-rgb), 0.06);
 }

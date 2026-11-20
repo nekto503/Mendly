@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
+import { TextEffect } from "@/components/core/text-effect";
 import type { PublicUser } from "@/components/notebook/types";
 
 type Props = {
@@ -26,10 +27,10 @@ export default function Finale({ user, onNotebook, onRegister }: Props) {
         scrollTrigger: { trigger: sec, start: "top 65%", once: true },
         defaults: { ease: "expo.out" },
       });
-      tl.from(".ft-banner", { y: 70, autoAlpha: 0, duration: 1.35 })
-        .from(".ft-line", { y: 54, autoAlpha: 0, stagger: 0.18, duration: 1.15 }, 0.35)
-        .from(".finale-sub", { y: 24, autoAlpha: 0, duration: 1, ease: "power3.out" }, 0.7)
-        .from(".finale-actions", { y: 24, autoAlpha: 0, duration: 1, ease: "power3.out" }, 0.85);
+      tl.from(".ft-banner", { y: 56, autoAlpha: 0, duration: 1.5, ease: "power2.out" })
+        .from(".ft-line", { y: 48, autoAlpha: 0, stagger: 0.2, duration: 1.3, ease: "power2.out" }, 0.4)
+        .from(".finale-sub", { y: 22, autoAlpha: 0, duration: 1.2, ease: "power2.out" }, 0.75)
+        .from(".finale-actions", { y: 22, autoAlpha: 0, duration: 1.2, ease: "power2.out" }, 0.9);
 
       // Параллакс внутри баннера: кадр «дышит» при скролле
       const par = gsap.to(bannerRef.current, {
@@ -56,7 +57,7 @@ export default function Finale({ user, onNotebook, onRegister }: Props) {
   }, []);
 
   return (
-    <section ref={secRef} id="finale" className="relative overflow-hidden bg-deep py-[16vh] text-paper md:py-[20vh]">
+    <section ref={secRef} id="finale" className="relative overflow-hidden bg-deep py-[16vh] text-frost md:py-[20vh]">
       <div className="finale-glow" aria-hidden="true" />
       <div className="finale-glow-b" aria-hidden="true" />
       <div className="u-container relative z-10 flex flex-col items-center text-center">
@@ -107,7 +108,9 @@ export default function Finale({ user, onNotebook, onRegister }: Props) {
           )}
         </div>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.26em] text-white/40">
-          почта · google · github — вход без установки приложений
+          <TextEffect per="char" preset="fade" duration={0.35}>
+            почта · google · github — вход без установки приложений
+          </TextEffect>
         </p>
       </div>
     </section>

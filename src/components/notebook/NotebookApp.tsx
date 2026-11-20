@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { FileDown, NotebookPen, RefreshCw, Waypoints } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { TextEffect } from "@/components/core/text-effect";
 import { useNotebook } from "./store";
 import { bgImageUrl, useSettings } from "./settings";
 import TabBar from "./TabBar";
@@ -26,7 +27,9 @@ function EmptyState() {
         <NotebookPen className="h-5 w-5" />
       </div>
       <h2 className="font-display text-3xl font-bold" style={{ color: "var(--nb-text)" }}>
-        Место готово к мыслям
+        <TextEffect per="char" preset="blur" duration={0.4}>
+          Место готово к мыслям
+        </TextEffect>
       </h2>
       <p className="max-w-[44ch] text-sm leading-relaxed" style={{ color: "var(--nb-muted)" }}>
         Открой заметку в списке слева или создай новую. Командная палитра — Ctrl+K, граф связей —
