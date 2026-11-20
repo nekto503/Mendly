@@ -53,7 +53,7 @@ export default function AttachmentView({ id }: { id: string }) {
             <img
               src={attachment.data}
               alt={attachment.name}
-              className="max-h-[70vh] max-w-full rounded-xl border border-white/10 object-contain"
+              className="max-h-[70vh] max-w-full rounded-xl border border-[color:var(--nb-line)] object-contain"
             />
           </div>
         ) : (

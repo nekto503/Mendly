@@ -3,17 +3,17 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
-import MagneticButton from "../MagneticButton";
 import type { PublicUser } from "@/components/notebook/types";
 
 type Props = {
   user: PublicUser | null;
   onNotebook: () => void;
-  onOpenAuth: () => void;
+  onRegister: () => void;
 };
 
-// ФИНАЛ: цветочный «горизонт» с параллаксом, большой призыв и кнопка в блокнот
-export default function Finale({ user, onNotebook, onOpenAuth }: Props) {
+// ФИНАЛ: цветочный «горизонт» с параллаксом, большой призыв и кнопка в блокнот.
+// Кадр пропорцией 3:2 совпадает со снимком — фото показывается целиком, без обрезки.
+export default function Finale({ user, onNotebook, onRegister }: Props) {
   const secRef = useRef<HTMLElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
 
@@ -26,14 +26,14 @@ export default function Finale({ user, onNotebook, onOpenAuth }: Props) {
         scrollTrigger: { trigger: sec, start: "top 65%", once: true },
         defaults: { ease: "expo.out" },
       });
-      tl.from(".ft-banner", { y: 90, autoAlpha: 0, duration: 1.2 })
-        .from(".ft-line", { y: 70, autoAlpha: 0, stagger: 0.16, duration: 1.1 }, 0.3)
-        .from(".finale-sub", { y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0.6)
-        .from(".finale-actions", { y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0.75);
+      tl.from(".ft-banner", { y: 70, autoAlpha: 0, duration: 1.35 })
+        .from(".ft-line", { y: 54, autoAlpha: 0, stagger: 0.18, duration: 1.15 }, 0.35)
+        .from(".finale-sub", { y: 24, autoAlpha: 0, duration: 1, ease: "power3.out" }, 0.7)
+        .from(".finale-actions", { y: 24, autoAlpha: 0, duration: 1, ease: "power3.out" }, 0.85);
 
       // Параллакс внутри баннера: кадр «дышит» при скролле
       const par = gsap.to(bannerRef.current, {
-        yPercent: 14,
+        yPercent: 12,
         ease: "none",
         scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: true },
       });
@@ -61,7 +61,7 @@ export default function Finale({ user, onNotebook, onOpenAuth }: Props) {
       <div className="finale-glow-b" aria-hidden="true" />
       <div className="u-container relative z-10 flex flex-col items-center text-center">
         <h2 className="section-label">
-          <span className="idx">06</span>финал — и начало
+          <span className="idx">05</span>финал — и начало
         </h2>
 
         {/* Цветочный горизонт: кадр, который подтягивается скроллом */}
@@ -69,19 +69,19 @@ export default function Finale({ user, onNotebook, onOpenAuth }: Props) {
           className="ft-banner relative mt-12 w-full max-w-[880px] overflow-hidden rounded-[24px] border border-white/10"
           aria-hidden="true"
         >
-          <div className="relative aspect-[21/9] w-full overflow-hidden">
-            <div ref={bannerRef} className="absolute -inset-y-[14%] inset-x-0">
+          <div className="relative aspect-[3/2] w-full overflow-hidden">
+            <div ref={bannerRef} className="absolute -inset-y-[10%] inset-x-0">
               <Image
-                src="/images/flowers.jpg"
+                src="/images/field.jpg"
                 alt=""
                 fill
                 sizes="(max-width: 1023px) 100vw, 880px"
                 className="object-cover"
               />
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.55)] via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.5)] via-transparent to-transparent" />
           </div>
-          <p className="absolute bottom-5 left-6 font-mono text-[10px] uppercase tracking-[0.28em] text-white/70">
+          <p className="absolute bottom-5 left-6 font-mono text-[10px] uppercase tracking-[0.28em] text-white/75">
             утро · кофе · одна открытая вкладка
           </p>
         </div>
@@ -97,23 +97,13 @@ export default function Finale({ user, onNotebook, onOpenAuth }: Props) {
           следуют за тобой между телефоном и компьютером.
         </p>
         <div className="finale-actions mt-10 flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton
-            type="button"
-            className="btn btn-flame"
-            ariaLabel="Открыть блокнот"
-            onClick={onNotebook}
-          >
+          <button type="button" className="btn btn-flame" aria-label="Открыть блокнот" onClick={onNotebook}>
             {user ? "Продолжить в блокноте" : "Открыть блокнот"}
-          </MagneticButton>
+          </button>
           {!user && (
-            <MagneticButton
-              type="button"
-              className="btn btn-ghost-inv"
-              ariaLabel="Создать аккаунт"
-              onClick={onOpenAuth}
-            >
+            <button type="button" className="btn btn-ghost-inv" aria-label="Создать аккаунт" onClick={onRegister}>
               Создать аккаунт
-            </MagneticButton>
+            </button>
           )}
         </div>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.26em] text-white/40">

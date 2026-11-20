@@ -13,11 +13,13 @@ import {
   Pencil,
   Plus,
   Search,
+  Settings,
   Waypoints,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { exportActiveNote, useNotebook } from "./store";
+import { useSettings } from "./settings";
 import { cn } from "@/lib/utils";
 
 // Один пункт палитры: команда, заметка или вложение
@@ -54,10 +56,10 @@ function PaletteRow({
       onClick={item.run}
       className={cn(
         "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] transition-colors",
-        isActive ? "bg-white/10 text-[#e8f4f8]" : "text-[rgba(232,244,248,0.78)]"
+        isActive ? "bg-[color:var(--nb-hover)] text-[color:var(--nb-text)]" : "text-[color:var(--nb-muted)]"
       )}
     >
-      <Icon className="h-4 w-4 shrink-0 text-[rgba(232,244,248,0.55)]" />
+      <Icon className="h-4 w-4 shrink-0 opacity-70" />
       <span className="truncate">{item.label}</span>
     </button>
   );
@@ -74,6 +76,7 @@ export default function CommandPalette() {
   const openGraph = useNotebook((s) => s.openGraph);
   const setMode = useNotebook((s) => s.setMode);
   const logout = useNotebook((s) => s.logout);
+  const setSettingsOpen = useSettings((s) => s.setOpen);
 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -171,6 +174,15 @@ export default function CommandPalette() {
         },
       },
       {
+        key: "cmd:settings",
+        icon: Settings,
+        label: "Открыть настройки",
+        run: () => {
+          setSettingsOpen(true);
+          setPalette(false);
+        },
+      },
+      {
         key: "cmd:logout",
         icon: LogOut,
         label: "Выйти из аккаунта",
@@ -182,7 +194,7 @@ export default function CommandPalette() {
     ];
     if (!q) return all;
     return all.filter((c) => c.label.toLowerCase().includes(q));
-  }, [query, createNote, openGraph, setMode, logout, setPalette]);
+  }, [query, createNote, openGraph, setMode, logout, setPalette, setSettingsOpen]);
 
   // Заметки — по заголовку и содержимому, максимум 8
   const noteItems = useMemo<PaletteItem[]>(() => {
@@ -263,12 +275,12 @@ export default function CommandPalette() {
         role="dialog"
         aria-modal="true"
         aria-label="Командная палитра"
-        className="mx-auto mt-[12vh] w-[min(640px,92vw)] overflow-hidden rounded-2xl border border-white/10 bg-[#06202b] shadow-2xl"
+        className="mx-auto mt-[12vh] w-[min(640px,92vw)] overflow-hidden rounded-2xl border border-[color:var(--nb-line)] bg-[color:var(--nb-panel)] shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Поле поиска */}
-        <div className="flex items-center gap-3 border-b border-white/10 px-4">
-          <Search className="h-4 w-4 shrink-0 text-[rgba(232,244,248,0.55)]" />
+        <div className="flex items-center gap-3 border-b border-[color:var(--nb-line)] px-4">
+          <Search className="h-4 w-4 shrink-0 opacity-60" />
           <input
             ref={inputRef}
             value={query}
@@ -280,9 +292,9 @@ export default function CommandPalette() {
             placeholder="Команда, заметка или вложение…"
             autoComplete="off"
             spellCheck={false}
-            className="h-12 flex-1 bg-transparent text-[15px] text-[#e8f4f8] outline-none placeholder:text-[rgba(232,244,248,0.35)]"
+            className="h-12 flex-1 bg-transparent text-[15px] text-[color:var(--nb-text)] outline-none placeholder:text-[color:var(--nb-faint)]"
           />
-          <span className="rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[rgba(232,244,248,0.55)]">
+          <span className="rounded-md border border-[color:var(--nb-line)] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[color:var(--nb-muted)]">
             esc
           </span>
         </div>
@@ -290,14 +302,14 @@ export default function CommandPalette() {
         {/* Секции результатов */}
         <div className="max-h-[46vh] overflow-y-auto py-2">
           {items.length === 0 && (
-            <p className="px-4 py-8 text-center text-[13px] text-[rgba(232,244,248,0.55)]">
+            <p className="px-4 py-8 text-center text-[13px] text-[color:var(--nb-muted)]">
               Ничего не нашлось — но мысли точно есть
             </p>
           )}
 
           {commands.length > 0 && (
             <section>
-              <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgba(232,244,248,0.4)]">
+              <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--nb-faint)]">
                 Команды
               </p>
               {commands.map((item) => (
@@ -315,7 +327,7 @@ export default function CommandPalette() {
 
           {noteItems.length > 0 && (
             <section>
-              <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgba(232,244,248,0.4)]">
+              <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--nb-faint)]">
                 Заметки
               </p>
               {noteItems.map((item) => (
@@ -333,7 +345,7 @@ export default function CommandPalette() {
 
           {attachmentItems.length > 0 && (
             <section>
-              <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgba(232,244,248,0.4)]">
+              <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--nb-faint)]">
                 Вложения
               </p>
               {attachmentItems.map((item) => (
@@ -351,7 +363,7 @@ export default function CommandPalette() {
         </div>
 
         {/* Футер с подсказкой */}
-        <p className="border-t border-white/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[rgba(232,244,248,0.4)]">
+        <p className="border-t border-[color:var(--nb-line)] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--nb-faint)]">
           ↑↓ выбор · Enter открыть · Esc закрыть
         </p>
       </div>

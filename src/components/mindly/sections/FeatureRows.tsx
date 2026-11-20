@@ -90,7 +90,7 @@ export default function FeatureRows() {
     <section ref={secRef} id="features" className="relative bg-paper pb-[14vh] pt-[8vh]">
       <div className="u-container">
         <h2 className="section-label rows-label">
-          <span className="idx">05</span>что внутри
+          <span className="idx">03</span>что внутри
         </h2>
         <ul ref={listRef} className="rows mt-14" onMouseLeave={hide}>
           {ROWS.map((r, i) => (

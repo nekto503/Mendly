@@ -90,12 +90,12 @@ export default function GraphView() {
       {/* Шапка: заголовок слева, легенда справа */}
       <header className="flex items-start justify-between gap-6 px-6 pt-5">
         <div>
-          <h2 className="font-display text-[18px] font-semibold text-[#e8f4f8]">Граф связей</h2>
-          <p className="mt-1 text-[12px] text-[rgba(232,244,248,0.55)]">
+          <h2 className="font-display text-[18px] font-semibold text-[color:var(--nb-text)]">Граф связей</h2>
+          <p className="mt-1 text-[12px] text-[color:var(--nb-muted)]">
             каждое ребро — внутренняя ссылка [[заголовок]]
           </p>
         </div>
-        <div className="flex items-center gap-5 pt-1 text-[12px] text-[rgba(232,244,248,0.55)]">
+        <div className="flex items-center gap-5 pt-1 text-[12px] text-[color:var(--nb-muted)]">
           <span className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#0593c6]" /> заметка
           </span>
@@ -109,10 +109,10 @@ export default function GraphView() {
       <div className="relative min-h-0 w-full flex-1">
         {nodes.length === 0 ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-6 text-center">
-            <p className="font-display text-[16px] text-[rgba(232,244,248,0.75)]">
+            <p className="font-display text-[16px] text-[color:var(--nb-text)] opacity-80">
               Здесь появится карта твоих мыслей
             </p>
-            <p className="text-[12px] text-[rgba(232,244,248,0.5)]">
+            <p className="text-[12px] text-[color:var(--nb-muted)]">
               Создай пару заметок и свяжи их через [[название]]
             </p>
           </div>
@@ -142,7 +142,7 @@ export default function GraphView() {
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke="rgba(252,255,255,0.16)"
+                  stroke="var(--nb-line)"
                   strokeWidth={1.2}
                 />
               );
@@ -181,7 +181,7 @@ export default function GraphView() {
                     y={p.y + r + 14}
                     textAnchor="middle"
                     fontSize={11}
-                    fill="rgba(232,244,248,0.66)"
+                    fill="var(--nb-muted)"
                   >
                     {labelFor(node.title)}
                   </text>

@@ -67,7 +67,7 @@ export default function Numbers() {
     <section ref={secRef} id="numbers" className="relative bg-paper py-[16vh]">
       <div className="u-container">
         <h2 className="section-label numbers-label">
-          <span className="idx">04</span>mindly в цифрах
+          <span className="idx">03</span>mindly в цифрах
         </h2>
         <div className="mt-16 grid gap-12 md:grid-cols-3 md:gap-10">
           <div className="stat">

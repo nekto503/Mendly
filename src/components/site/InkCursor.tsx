@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 
 // ============================================================
-// Курсор «перо и чернила»:
-//  - чернильный след на canvas: линия с затуханием и градиентом
-//    прибой (#0593C6) → пламя (#DB3996), при клике — брызги;
+// Курсор «перо и чернила» (облегчённая версия):
+//  - тонкий чернильный след на canvas: линия с затуханием,
+//    градиент прибой (#0593C6) → пламя (#DB3996), при клике — брызги;
 //  - «перо» — ромбовидный наконечник, поворачивается по движению;
-//  - над интерактивом перо сжимается, кольцо раскрывается с подписью;
-//  - над текстовыми полями — мигающая каретка.
+//  - над интерактивом перо мягко сжимается, над полями ввода — каретка.
+// Никаких бегающих колец и обводок — только след и наконечник.
+// Слой всегда над карточками и модалками (z-index 9997+).
 // На touch-устройствах и при prefers-reduced-motion курсор не включается.
 // ============================================================
 
@@ -29,7 +30,6 @@ type Drop = { x: number; y: number; vx: number; vy: number; t: number };
 export default function InkCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nibRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,9 +39,8 @@ export default function InkCursor() {
 
     const canvas = canvasRef.current;
     const nib = nibRef.current;
-    const ring = ringRef.current;
     const caret = caretRef.current;
-    if (!canvas || !nib || !ring || !caret) return;
+    if (!canvas || !nib || !caret) return;
 
     document.documentElement.classList.add("has-cursor");
 
@@ -64,15 +63,13 @@ export default function InkCursor() {
     let last = { x: pos.x, y: pos.y };
     let angle = -Math.PI / 2;
     let angleTarget = angle;
-    let mode: "idle" | "link" | "label" | "field" = "idle";
+    let mode: "idle" | "link" | "field" = "idle";
 
     const nibX = gsap.quickTo(nib, "x", { duration: 0.26, ease: "power3" });
     const nibY = gsap.quickTo(nib, "y", { duration: 0.26, ease: "power3" });
     const nibRot = gsap.quickTo(nib, "rotation", { duration: 0.35, ease: "power3" });
-    const ringX = gsap.quickTo(ring, "x", { duration: 0.45, ease: "power3" });
-    const ringY = gsap.quickTo(ring, "y", { duration: 0.45, ease: "power3" });
 
-    gsap.set([nib, ring, caret], { x: pos.x, y: pos.y });
+    gsap.set([nib, caret], { x: pos.x, y: pos.y });
 
     /* ---------- отрисовка каждого кадра ---------- */
     const draw = () => {
@@ -132,8 +129,6 @@ export default function InkCursor() {
 
       nibX(pos.x);
       nibY(pos.y);
-      ringX(pos.x);
-      ringY(pos.y);
       gsap.set(caret, { x: pos.x, y: pos.y });
 
       // Плавный доворот пера
@@ -145,23 +140,14 @@ export default function InkCursor() {
     };
 
     /* ---------- состояния над элементами ---------- */
-    const applyMode = (next: typeof mode, label?: string) => {
-      if (next === mode && label === undefined) return;
+    const applyMode = (next: typeof mode) => {
+      if (next === mode) return;
       mode = next;
-      const labelText = ring.querySelector<HTMLElement>(".ink-label");
-      if (labelText && label !== undefined) labelText.textContent = label;
-      // перо: полноформатно в покое, сжимается в режимах, исчезает в поле ввода
+      // перо: полноформатно в покое, мягко сжимается над интерактивом, исчезает в поле ввода
       gsap.to(nib, {
-        scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.3,
+        scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.45,
         autoAlpha: mode === "field" ? 0 : 1,
-        duration: 0.32,
-        ease: "power3.out",
-      });
-      // кольцо с подписью раскрывается только над интерактивом
-      gsap.to(ring, {
-        autoAlpha: mode === "idle" ? 0 : 1,
-        scale: mode === "label" ? 2.05 : mode === "link" ? 1.45 : 0.6,
-        duration: 0.38,
+        duration: 0.34,
         ease: "power3.out",
       });
       gsap.to(caret, {
@@ -180,18 +166,18 @@ export default function InkCursor() {
         applyMode("field");
         return;
       }
-      const hit = target.closest("a, button, [role='button'], label, summary, [data-cursor]") as HTMLElement | null;
+      const hit = target.closest("a, button, [role='button'], label, summary, [data-cursor]");
       if (hit) {
-        applyMode("label", hit.dataset.cursor ?? "");
+        applyMode("link");
         return;
       }
-      applyMode("idle", " ");
+      applyMode("idle");
     };
 
     /* ---------- клик: брызги чернил ---------- */
     const down = (e: MouseEvent) => {
-      gsap.fromTo(nib, { scale: mode === "idle" ? 0.7 : 0.24 }, {
-        scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.3,
+      gsap.fromTo(nib, { scale: mode === "idle" ? 0.7 : 0.3 }, {
+        scale: mode === "idle" ? 1 : mode === "field" ? 0 : 0.45,
         duration: 0.5,
         ease: "elastic.out(1, 0.4)",
       });
@@ -225,9 +211,6 @@ export default function InkCursor() {
   return (
     <>
       <canvas ref={canvasRef} className="ink-canvas" aria-hidden="true" />
-      <div ref={ringRef} className="ink-ring" aria-hidden="true">
-        <span className="ink-label" />
-      </div>
       <div ref={nibRef} className="ink-nib" aria-hidden="true">
         {/* Наконечник пера: ромб с прорезью, как у настоящей ручки */}
         <svg width="26" height="26" viewBox="0 0 26 26" fill="none">

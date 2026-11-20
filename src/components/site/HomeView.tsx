@@ -2,7 +2,9 @@
 
 import Hero from "@/components/mindly/sections/Hero";
 import Manifest from "@/components/mindly/sections/Manifest";
+import Ritual from "@/components/mindly/sections/Ritual";
 import Numbers from "@/components/mindly/sections/Numbers";
+import Moments from "@/components/mindly/sections/Moments";
 import Finale from "@/components/mindly/sections/Finale";
 import type { PublicUser } from "@/components/notebook/types";
 import type { SiteView } from "./AppShell";
@@ -14,7 +16,8 @@ type Props = {
   onOpenAuth: (tab: "login" | "register") => void;
 };
 
-// Вкладка «Главная»: hero с фото → манифест → цифры → финал с кнопкой в блокнот
+// Вкладка «Главная»: hero с фото → манифест → ритуал (скроллтеллинг) → цифры →
+// фотоколлаж → финал с кнопкой в блокнот
 export default function HomeView({ start, user, onNavigate, onOpenAuth }: Props) {
   return (
     <>
@@ -25,11 +28,13 @@ export default function HomeView({ start, user, onNavigate, onOpenAuth }: Props)
         onFeatures={() => onNavigate("features")}
       />
       <Manifest />
+      <Ritual />
       <Numbers />
+      <Moments />
       <Finale
         user={user}
         onNotebook={() => onNavigate("notebook")}
-        onOpenAuth={() => onOpenAuth("register")}
+        onRegister={() => onOpenAuth("register")}
       />
     </>
   );

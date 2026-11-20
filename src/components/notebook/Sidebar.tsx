@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { collectTags, pluralRu, useNotebook } from "./store";
+import { useSettings } from "./settings";
 import { avatarColor } from "@/components/site/SiteHeader";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +45,9 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
   const user = useNotebook((s) => s.user);
   const tabs = useNotebook((s) => s.tabs);
   const activeKey = useNotebook((s) => s.activeKey);
+  // Настройки: показ тегов и подтверждения удаления
+  const showTags = useSettings((s) => s.settings.showTags);
+  const confirmDelete = useSettings((s) => s.settings.confirmDelete);
 
   const [folderInput, setFolderInput] = useState("");
   const [addingFolder, setAddingFolder] = useState(false);
@@ -266,6 +270,10 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
                   className="nb-item-act text-[#ff7ab0]"
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (!confirmDelete) {
+                      deleteFolder(f.id);
+                      return;
+                    }
                     if (window.confirm(`Папку «${f.name}» удалить? Заметки останутся без папки.`)) {
                       deleteFolder(f.id);
                     }
@@ -293,7 +301,7 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
         </section>
 
         {/* Теги */}
-        {tags.length > 0 && (
+        {showTags && tags.length > 0 && (
           <section className="nb-section">
             <h3 className="nb-section-title">теги</h3>
             <div className="flex flex-wrap gap-1.5">
@@ -363,6 +371,10 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
                       type="button"
                       className="nb-item-act text-[#ff7ab0]"
                       onClick={() => {
+                        if (!confirmDelete) {
+                          deleteNoteForever(n.id);
+                          return;
+                        }
                         if (window.confirm(`«${n.title}» удалится навсегда. Точно?`)) deleteNoteForever(n.id);
                       }}
                       aria-label="Удалить навсегда"

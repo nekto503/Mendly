@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Eye, EyeOff, Loader2, X } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import type { PublicUser } from "@/components/notebook/types";
+import type { SiteView } from "./AppShell";
 
 type Tab = "login" | "register";
 type Provider = "google" | "github";
@@ -43,16 +44,17 @@ function GitHubMark() {
 const PROVIDER_NAME: Record<Provider, string> = { google: "Google", github: "GitHub" };
 
 type Props = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  initialTab: Tab;
+  tab: Tab;
+  onTabChange: (t: Tab) => void;
+  fromNotebook: boolean;
   onAuthed: (user: PublicUser) => void;
+  onNavigate: (v: SiteView) => void;
 };
 
-// Модалка входа и регистрации: почта + Google + GitHub.
+// Страница входа и регистрации: почта + Google + GitHub.
+// Отдельный экран, а не модалка: из блокнота без аккаунта перебрасывает сюда.
 // Подтверждение провайдера в песочнице имитируется вторым шагом «выбор аккаунта».
-export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: Props) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onNavigate }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -69,34 +71,20 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
 
   const emailRef = useRef<HTMLInputElement>(null);
 
-  // Каждое открытие — чистое состояние
+  // Смена вкладки извне — чистое состояние формы
   useEffect(() => {
-    if (open) {
-      setTab(initialTab);
-      setEmail("");
-      setPassword("");
-      setName("");
-      setShowPw(false);
-      setError(null);
-      setProvider(null);
-      setPEmail("");
-      setPName("");
-      setPError(null);
-      window.setTimeout(() => emailRef.current?.focus(), 60);
-    }
-  }, [open, initialTab]);
-
-  // Escape закрывает
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onOpenChange(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onOpenChange]);
-
-  if (!open) return null;
+    setEmail("");
+    setPassword("");
+    setName("");
+    setShowPw(false);
+    setError(null);
+    setProvider(null);
+    setPEmail("");
+    setPName("");
+    setPError(null);
+    const t = window.setTimeout(() => emailRef.current?.focus(), 120);
+    return () => window.clearTimeout(t);
+  }, [tab]);
 
   const submitEmail = async (e: FormEvent) => {
     e.preventDefault();
@@ -149,23 +137,16 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
   };
 
   return (
-    <div
-      className="auth-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={tab === "login" ? "Вход в MINDLY" : "Регистрация MINDLY"}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onOpenChange(false);
-      }}
-    >
+    <section className="auth-page" aria-label={tab === "login" ? "Вход в MINDLY" : "Регистрация MINDLY"}>
+      <div className="auth-page-glow" aria-hidden="true" />
       <div className="auth-card">
         {/* Левая панель с фото — только на десктопе */}
         <div className="auth-side relative hidden md:block" aria-hidden="true">
           <div
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: "url(/images/flowers-side.jpg)" }}
+            style={{ backgroundImage: "url(/images/wall.jpg)" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.92)] via-[rgba(4,21,28,0.35)] to-[rgba(4,21,28,0.15)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.92)] via-[rgba(4,21,28,0.3)] to-[rgba(4,21,28,0.12)]" />
           <div className="absolute inset-x-0 bottom-0 p-8">
             <p className="font-display text-2xl italic text-paper">место для твоих мыслей</p>
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.3em] text-white/50">
@@ -176,15 +157,6 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
 
         {/* Правая часть: форма */}
         <div className="relative p-7 sm:p-10">
-          <button
-            type="button"
-            className="auth-close"
-            onClick={() => onOpenChange(false)}
-            aria-label="Закрыть"
-          >
-            <X className="h-4.5 w-4.5" />
-          </button>
-
           {provider ? (
             /* ---------- Шаг 2: подтверждение провайдера ---------- */
             <div>
@@ -247,7 +219,18 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
                 MINDLY
                 <span className="logo-dot" aria-hidden="true" />
               </p>
-              <h3 className="mt-5 font-display text-[2rem] font-bold leading-tight">
+
+              {fromNotebook && (
+                <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-[rgba(219,57,150,0.28)] bg-[rgba(219,57,150,0.07)] px-4 py-3 text-[13px] leading-relaxed text-[rgba(10,33,41,0.75)]">
+                  <NotebookPen className="mt-0.5 h-4 w-4 shrink-0 text-[#db3996]" />
+                  <span>
+                    Блокнот открывается после входа: так заметки синхронизируются между телефоном и
+                    компьютером и остаются только твоими.
+                  </span>
+                </p>
+              )}
+
+              <h3 className={`font-display text-[2rem] font-bold leading-tight ${fromNotebook ? "mt-4" : "mt-5"}`}>
                 {tab === "login" ? "С возвращением" : "Заведём блокнот"}
               </h3>
               <p className="mt-2 text-sm text-[rgba(10,33,41,0.6)]">
@@ -264,7 +247,7 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
                   aria-selected={tab === "login"}
                   className={tab === "login" ? "is-active" : ""}
                   onClick={() => {
-                    setTab("login");
+                    onTabChange("login");
                     setError(null);
                   }}
                 >
@@ -276,7 +259,7 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
                   aria-selected={tab === "register"}
                   className={tab === "register" ? "is-active" : ""}
                   onClick={() => {
-                    setTab("register");
+                    onTabChange("register");
                     setError(null);
                   }}
                 >
@@ -364,13 +347,18 @@ export default function AuthModal({ open, onOpenChange, initialTab, onAuthed }: 
                 </button>
               </div>
 
-              <p className="mt-6 text-xs leading-relaxed text-[rgba(10,33,41,0.5)]">
-                Заметки остаются только твоими: доступ по сессии, пароли хранятся в виде хешей.
-              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" className="auth-back" onClick={() => onNavigate("home")}>
+                  <ArrowLeft className="h-4 w-4" /> на главную
+                </button>
+                <p className="text-right text-xs leading-relaxed text-[rgba(10,33,41,0.5)]">
+                  Пароли хранятся в виде хешей,<br />заметки — только твои.
+                </p>
+              </div>
             </div>
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

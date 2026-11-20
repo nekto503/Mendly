@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap, SplitText } from "@/lib/gsap";
-import MagneticButton from "../MagneticButton";
 import { IconSpark, IconArrowDown } from "../icons";
 import type { PublicUser } from "@/components/notebook/types";
 
@@ -19,7 +18,8 @@ type Props = {
 const TITLE_HTML = "MINDLY — место<br/>для <span>твоих</span> <em>мыслей</em>";
 
 // HERO: гигантский заголовок собирается по буквам, справа — фото-карточка
-// с «дыханием» и параллаксом; фон — контурное слово и свечения
+// с «дыханием» и параллаксом; фон — контурное слово и свечения.
+// Фото розы показывается целиком (object-contain) на тонированной подложке в цвет фона снимка.
 export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
   const secRef = useRef<HTMLElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
@@ -49,16 +49,16 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
       gsap.set(split.chars, { yPercent: 120, autoAlpha: 0 });
       gsap.set([overRef.current, subRef.current, actRef.current, hintRef.current, mediaRef.current], {
         autoAlpha: 0,
-        y: 30,
+        y: 26,
       });
 
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-      tl.to(split.chars, { yPercent: 0, autoAlpha: 1, duration: 1.05, stagger: 0.035 }, 0)
-        .to(overRef.current, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.3)
-        .to(subRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.6)
-        .to(actRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.72)
-        .to(mediaRef.current, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.5)
-        .to(hintRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.95);
+      tl.to(split.chars, { yPercent: 0, autoAlpha: 1, duration: 1.15, stagger: 0.03 }, 0)
+        .to(overRef.current, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.35)
+        .to(subRef.current, { autoAlpha: 1, y: 0, duration: 1 }, 0.65)
+        .to(actRef.current, { autoAlpha: 1, y: 0, duration: 1 }, 0.8)
+        .to(mediaRef.current, { autoAlpha: 1, y: 0, duration: 1.2 }, 0.55)
+        .to(hintRef.current, { autoAlpha: 1, y: 0, duration: 1 }, 1.05);
       tlRef.current = tl;
       if (startedRef.current) tl.play();
 
@@ -129,41 +129,47 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
             синхронизируются сами, а ты просто пишешь.
           </p>
           <div ref={actRef} className="hero-actions">
-            <MagneticButton
+            <button
               type="button"
               className="btn btn-primary"
-              ariaLabel="Открыть блокнот"
+              aria-label="Открыть блокнот"
               onClick={onNotebook}
             >
               {user ? "Продолжить в блокноте" : "Открыть блокнот"}
-            </MagneticButton>
-            <MagneticButton
+            </button>
+            <button
               type="button"
               className="btn btn-ghost"
-              ariaLabel="Посмотреть, как это работает"
+              aria-label="Посмотреть, как это работает"
               onClick={onFeatures}
             >
               Как это работает
               <IconArrowDown className="h-4 w-4" />
-            </MagneticButton>
+            </button>
           </div>
         </div>
 
-        {/* Фото-карточка: мир заметок MINDLY */}
+        {/* Фото-карточка: роза на голубом — воздух и палитра MINDLY.
+            Кадр показывается целиком, без обрезки (object-contain на подложке цвета фона снимка) */}
         <div ref={mediaRef} className="hero-media-wrap">
           <div className="hero-media relative h-60 w-full overflow-hidden rounded-[26px] border border-[rgba(10,33,41,0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)] sm:h-72 lg:h-[58vh]">
-            <Image
-              src="/images/hero-spike.jpg"
-              alt="Розовые волны — визуальный образ заметок MINDLY"
-              fill
-              priority
-              sizes="(max-width: 1023px) 100vw, 44vw"
-              className="object-cover"
-            />
             <div
-              className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.45)] via-transparent to-[rgba(4,21,28,0.08)]"
+              className="absolute inset-0"
+              style={{ background: "linear-gradient(160deg, #c3d8e6 0%, #d7e6ef 55%, #c9dfe9 100%)" }}
               aria-hidden="true"
             />
+            <div className="absolute inset-0 p-3 sm:p-4">
+              <div className="relative h-full w-full overflow-hidden rounded-[18px]">
+                <Image
+                  src="/images/rose.jpg"
+                  alt="Розовый бутон на голубом небе — визуальный образ заметок MINDLY"
+                  fill
+                  priority
+                  sizes="(max-width: 1023px) 100vw, 44vw"
+                  className="object-contain"
+                />
+              </div>
+            </div>
             {/* Стеклянные чипы поверх фото */}
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2">
               {["синхронизация", "markdown", "вкладки", "pdf"].map((chip, i) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCheck, CloudAlert, CloudUpload, Command, LogOut, Menu, NotebookPen, Paperclip, Plus, Waypoints, X } from "lucide-react";
+import { CheckCheck, CloudAlert, CloudUpload, Command, LogOut, Menu, NotebookPen, Paperclip, Plus, Settings, Waypoints, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNotebook } from "./store";
+import { useSettings } from "./settings";
 import { avatarColor } from "@/components/site/SiteHeader";
 import type { PublicUser } from "./types";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
   const setSidebar = useNotebook((s) => s.setSidebar);
   const saving = useNotebook((s) => s.saving);
   const lastSynced = useNotebook((s) => s.lastSynced);
+  const setSettingsOpen = useSettings((s) => s.setOpen);
 
   const syncTime = lastSynced
     ? new Date(lastSynced).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
@@ -104,6 +106,15 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
           title="Командная палитра — Ctrl+K"
         >
           <Command className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          className="nb-icon-btn"
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Настройки"
+          title="Настройки"
+        >
+          <Settings className="h-4 w-4" />
         </button>
 
         {/* Статус синхронизации */}

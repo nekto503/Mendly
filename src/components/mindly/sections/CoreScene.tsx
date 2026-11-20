@@ -161,14 +161,14 @@ export default function CoreScene() {
         .to(stage, { scale: 0.985, duration: 0.6 }, 3.5)
         .to(dotFills[3], { scaleX: 1, duration: 0.3, ease: "none" }, 3.08);
 
-      // Смена номера/заголовка/описания фазы: старый блок уезжает вверх, новый приезжает снизу
+      // Смена номера/заголовка/описания фазы: старый блок мягко тает вверх, новый плавно приезжает снизу
       [[0, 1, 1], [1, 2, 2], [2, 3, 3]].forEach(([a, b, at]) => {
-        tl.to(txts[a], { autoAlpha: 0, y: -26, duration: 0.3, ease: "power2.in" }, at - 0.16);
+        tl.to(txts[a], { autoAlpha: 0, y: -22, duration: 0.42, ease: "power1.in" }, at - 0.2);
         tl.fromTo(
           txts[b],
-          { autoAlpha: 0, y: 26 },
-          { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" },
-          at + 0.14
+          { autoAlpha: 0, y: 22 },
+          { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" },
+          at + 0.2
         );
       });
 
@@ -207,7 +207,7 @@ export default function CoreScene() {
         <div className="core-grid">
           <div className="core-info">
             <h2 className="section-label">
-              <span className="idx">02</span>как это работает
+              <span className="idx">01</span>как это работает
             </h2>
             <div className="phase-stack">
               {PHASES.map((p, i) => (

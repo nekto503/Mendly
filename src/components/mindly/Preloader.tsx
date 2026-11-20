@@ -50,12 +50,12 @@ export default function Preloader({ onDone }: { onDone: () => void }) {
           0.2
         )
         .to(lineRef.current, { scaleX: 1, duration: 1.55, ease: "power2.inOut" }, 0.2)
-        // Шторка уходит вверх — под ней уже готова hero-сцена
+        // Шторка уходит вверх мягко, без рывка — под ней уже готова hero-сцена
         .add(() => {
           document.documentElement.classList.remove("lock-scroll");
           onDoneRef.current();
         }, "+=0.2")
-        .to(rootRef.current, { yPercent: -100, duration: 0.95, ease: "expo.inOut" }, "<")
+        .to(rootRef.current, { yPercent: -100, duration: 1.15, ease: "power3.inOut" }, "<")
         .add(() => setGone(true));
     }, rootRef);
     return () => {

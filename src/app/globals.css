@@ -146,6 +146,16 @@
   --deep: #04151c;
   --line: rgba(10, 33, 41, 0.14);
   --line-inv: rgba(252, 255, 255, 0.14);
+  /* Переменные блокнота в тёмной теме — на корне документа,
+     чтобы порталы Radix (шторка, меню) получали их вне .nb-root */
+  --nb-line: rgba(252, 255, 255, 0.08);
+  --nb-panel: #06202b;
+  --nb-panel-2: #0a2c3a;
+  --nb-muted: rgba(232, 244, 248, 0.55);
+  --nb-text: #e8f4f8;
+  --nb-faint: rgba(232, 244, 248, 0.4);
+  --nb-hover: rgba(252, 255, 255, 0.1);
+  --nb-bg: #04151c;
 }
 
 html {
@@ -219,27 +229,8 @@ html.lock-scroll {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* --- прогресс-бар скролла: 2px линия акцента --- */
-.progress-line {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 80;
-  background: rgba(10, 33, 41, 0.06);
-  pointer-events: none;
-}
-.progress-line > span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  background: var(--flame);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-/* --- кастомный курсор «перо и чернила» (только точные указатели) --- */
+/* --- кастомный курсор «перо и чернила» (только точные указатели) ---
+   Слой всегда поверх карточек и модалок — 9997…9999 */
 .has-cursor,
 .has-cursor a,
 .has-cursor button,
@@ -254,14 +245,14 @@ html.lock-scroll {
 .ink-canvas {
   position: fixed;
   inset: 0;
-  z-index: 99;
+  z-index: 9997;
   pointer-events: none;
 }
 .ink-nib {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 101;
+  z-index: 9999;
   width: 26px;
   height: 26px;
   margin: -13px 0 0 -13px;
@@ -269,37 +260,11 @@ html.lock-scroll {
   mix-blend-mode: difference;
   will-change: transform;
 }
-.ink-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  border-radius: 999px;
-  pointer-events: none;
-  mix-blend-mode: difference;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  will-change: transform;
-}
-.ink-label {
-  font-family: var(--font-jbmono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: #fff;
-  white-space: nowrap;
-}
 .ink-caret {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 100;
+  z-index: 9998;
   width: 2px;
   height: 24px;
   margin: -12px 0 0 -1px;
@@ -319,7 +284,6 @@ html.lock-scroll {
 @media (prefers-reduced-motion: reduce) {
   .ink-canvas,
   .ink-nib,
-  .ink-ring,
   .ink-caret {
     display: none;
   }
@@ -406,12 +370,16 @@ html.lock-scroll {
     color 0.45s ease,
     border-color 0.45s ease;
 }
+/* После скролла — светлое стекло: белесая подложка, мягкий blur и тень.
+   Текст остаётся тёмным — панель «светлее» прежней */
 .site-header.is-scrolled {
-  background: rgba(4, 21, 28, 0.55);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  color: var(--paper);
-  border-bottom-color: var(--line-inv);
+  background: color-mix(in srgb, #fcffff 62%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-bottom-color: rgba(10, 33, 41, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 255, 255, 0.75),
+    0 14px 40px -22px rgba(4, 21, 28, 0.28);
 }
 .nav-link {
   font-family: var(--font-jbmono);
@@ -505,7 +473,7 @@ html.lock-scroll {
     border-color 0.35s ease;
 }
 .site-header.is-scrolled .btn-mini {
-  border-color: rgba(252, 255, 255, 0.3);
+  border-color: rgba(10, 33, 41, 0.22);
 }
 .btn-mini:hover {
   background: var(--flame);
@@ -1565,6 +1533,19 @@ html.lock-scroll {
 .site-header.is-scrolled .btn-cta {
   border-color: var(--flame);
 }
+
+/* Мягкое проявление вкладки при переключении (без transform — пины GSAP не ломаются) */
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.view-shell {
+  animation: view-in 0.55s ease both;
+}
 .btn-ghost-inv {
   border: 1px solid rgba(252, 255, 255, 0.3);
   color: var(--paper);
@@ -1590,7 +1571,7 @@ html.lock-scroll {
   }
 }
 .site-header.is-scrolled .burger {
-  border-color: rgba(252, 255, 255, 0.3);
+  border-color: rgba(10, 33, 41, 0.22);
 }
 .burger:hover {
   background: rgba(219, 57, 150, 0.1);
@@ -1606,7 +1587,7 @@ html.lock-scroll {
   transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 .site-header.is-scrolled .user-chip {
-  border-color: rgba(252, 255, 255, 0.25);
+  border-color: rgba(10, 33, 41, 0.2);
 }
 .user-chip:hover {
   border-color: var(--flame);
@@ -1879,8 +1860,68 @@ html.nb-lock body {
   --nb-panel: #06202b;
   --nb-panel-2: #0a2c3a;
   --nb-muted: rgba(232, 244, 248, 0.55);
-  background: var(--deep);
-  color: #e8f4f8;
+  --nb-text: #e8f4f8;
+  --nb-faint: rgba(232, 244, 248, 0.4);
+  --nb-hover: rgba(252, 255, 255, 0.1);
+  --nb-bg: var(--deep);
+  --nb-editor-size: 13.5px;
+  --nb-editor-lh: 1.75;
+  background: var(--nb-bg);
+  color: var(--nb-text);
+}
+
+/* Фоновая подложка блокнота — фото из настроек, едва заметное */
+.nb-root[data-bg]:not([data-bg="none"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--nb-bg-img);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+}
+
+/* Стеклянные панели блокнота; настройкой «стекло» можно выключить */
+.nb-root[data-glass="on"] .nb-tabbar {
+  background: color-mix(in srgb, var(--nb-panel) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.nb-root[data-glass="on"] .nb-sidebar {
+  background: color-mix(in srgb, var(--nb-panel) 66%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.nb-root[data-glass="on"] .nb-user {
+  background: color-mix(in srgb, var(--nb-bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.nb-root[data-glass="off"] .nb-tabbar {
+  background: var(--nb-panel);
+}
+.nb-root[data-glass="off"] .nb-sidebar {
+  background: var(--nb-panel);
+}
+
+/* Ширина строки чтения — настройка */
+.nb-root[data-readable="off"] .md-body {
+  max-width: none;
+}
+
+/* Порталы Radix (шторка сайдбара и меню) рендерятся вне .nb-root —
+   дублируем переменные темы на html, чтобы они доходили куда угодно */
+html[data-nb-theme="light"] {
+  --nb-line: rgba(10, 33, 41, 0.12);
+  --nb-panel: #eef4f6;
+  --nb-panel-2: #f7fafb;
+  --nb-muted: rgba(10, 33, 41, 0.58);
+  --nb-text: #10242c;
+  --nb-faint: rgba(10, 33, 41, 0.42);
+  --nb-hover: rgba(10, 33, 41, 0.07);
+  --nb-bg: #e7eff2;
 }
 
 /* --- тонкие скроллбары внутри блокнота --- */
@@ -1908,7 +1949,7 @@ html.nb-lock body {
   height: 52px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--nb-line);
-  background: rgba(6, 32, 43, 0.9);
+  background: color-mix(in srgb, var(--nb-panel) 92%, transparent);
 }
 .nb-logo {
   display: inline-flex;
@@ -2041,7 +2082,7 @@ html.nb-lock body {
   width: 288px;
   flex-shrink: 0;
   border-right: 1px solid var(--nb-line);
-  background: rgba(6, 32, 43, 0.55);
+  background: color-mix(in srgb, var(--nb-panel) 55%, transparent);
 }
 @media (max-width: 1023px) {
   .nb-sidebar {
@@ -2063,7 +2104,7 @@ html.nb-lock body {
   padding: 9px 12px;
   border-radius: 12px;
   border: 1px solid var(--nb-line);
-  background: rgba(4, 21, 28, 0.6);
+  background: color-mix(in srgb, var(--nb-bg) 60%, transparent);
 }
 .nb-search input {
   flex: 1;
@@ -2071,7 +2112,7 @@ html.nb-lock body {
   background: transparent;
   border: none;
   outline: none;
-  color: #e8f4f8;
+  color: var(--nb-text);
   font-size: 13px;
 }
 .nb-search input::placeholder {
@@ -2127,7 +2168,7 @@ html.nb-lock body {
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.22em;
-  color: rgba(232, 244, 248, 0.45);
+  color: var(--nb-faint);
 }
 .nb-section-add {
   margin-left: auto;
@@ -2152,8 +2193,8 @@ html.nb-lock body {
   padding: 8px 10px;
   border-radius: 9px;
   border: 1px solid rgba(5, 147, 198, 0.5);
-  background: rgba(4, 21, 28, 0.6);
-  color: #e8f4f8;
+  background: color-mix(in srgb, var(--nb-bg) 60%, transparent);
+  color: var(--nb-text);
   font-size: 12.5px;
   outline: none;
 }
@@ -2219,7 +2260,7 @@ html.nb-lock body {
 .nb-item-meta {
   font-family: var(--font-jbmono);
   font-size: 9.5px;
-  color: rgba(232, 244, 248, 0.35);
+  color: var(--nb-faint);
   flex-shrink: 0;
   max-width: 84px;
   overflow: hidden;
@@ -2233,7 +2274,7 @@ html.nb-lock body {
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  color: rgba(232, 244, 248, 0.45);
+  color: var(--nb-muted);
   flex-shrink: 0;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
@@ -2255,7 +2296,7 @@ html.nb-lock body {
   padding: 6px 8px;
   font-size: 12px;
   line-height: 1.55;
-  color: rgba(232, 244, 248, 0.4);
+  color: var(--nb-muted);
 }
 .nb-tag {
   display: inline-flex;
@@ -2270,7 +2311,10 @@ html.nb-lock body {
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 .nb-tag span {
-  color: rgba(232, 244, 248, 0.35);
+  color: var(--nb-faint);
+}
+.nb-sheet-sidebar {
+  background: var(--nb-bg);
 }
 .nb-tag:hover {
   color: #e8f4f8;
@@ -2290,7 +2334,7 @@ html.nb-lock body {
   gap: 10px;
   padding: 12px 14px;
   border-top: 1px solid var(--nb-line);
-  background: rgba(4, 21, 28, 0.5);
+  background: color-mix(in srgb, var(--nb-bg) 50%, transparent);
 }
 
 /* --- рабочая область заметки --- */
@@ -2306,7 +2350,7 @@ html.nb-lock body {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: rgba(232, 244, 248, 0.4);
+  color: var(--nb-faint);
 }
 .nb-title-input {
   width: 100%;
@@ -2314,7 +2358,7 @@ html.nb-lock body {
   background: transparent;
   border: none;
   outline: none;
-  color: #e8f4f8;
+  color: var(--nb-text);
   font-family: var(--font-playfair);
   font-size: clamp(20px, 2.4vw, 28px);
   font-weight: 700;
@@ -2398,10 +2442,10 @@ html.nb-lock body {
   border: none;
   outline: none;
   background: transparent;
-  color: #e8f4f8;
+  color: var(--nb-text);
   font-family: var(--font-jbmono);
-  font-size: 13.5px;
-  line-height: 1.75;
+  font-size: var(--nb-editor-size);
+  line-height: var(--nb-editor-lh);
   padding: 18px;
 }
 .nb-editor::placeholder {
@@ -2631,7 +2675,7 @@ html.nb-lock body {
   width: 264px;
   flex-shrink: 0;
   border-left: 1px solid var(--nb-line);
-  background: rgba(6, 32, 43, 0.5);
+  background: color-mix(in srgb, var(--nb-panel) 50%, transparent);
   padding: 16px 14px 40px;
   overflow-y: auto;
 }
@@ -2652,14 +2696,14 @@ html.nb-lock body {
   gap: 10px;
 }
 .nb-props dt {
-  color: rgba(232, 244, 248, 0.4);
+  color: var(--nb-faint);
   font-family: var(--font-jbmono);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
 }
 .nb-props dd {
-  color: #e8f4f8;
+  color: var(--nb-text);
   text-align: right;
 }
 .nb-link-row {
@@ -2713,4 +2757,659 @@ html.nb-lock body {
 }
 .nb-root .btn-flame:hover {
   background: #c92e86;
+}
+
+/* ============================================================
+   РИТУАЛ МЫСЛИ — закреплённый скроллтеллинг на главной
+   ============================================================ */
+.ritual-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+.ritual-bg-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(252, 255, 255, 0.86) 0%, rgba(252, 255, 255, 0.55) 42%, rgba(252, 255, 255, 0.82) 100%),
+    radial-gradient(ellipse at 50% 46%, rgba(252, 255, 255, 0.2), transparent 70%);
+}
+.ritual-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+}
+@media (min-width: 768px) {
+  .ritual-stage {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(48px, 7vw, 120px);
+  }
+}
+.ritual-disc-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: min(62vw, 300px);
+  margin-inline: auto;
+}
+@media (min-width: 768px) {
+  .ritual-disc-wrap {
+    width: min(34vw, 480px);
+    margin-inline: 0;
+  }
+}
+.ritual-disc {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(10, 33, 41, 0.14);
+  box-shadow: 0 60px 120px -50px rgba(4, 21, 28, 0.55);
+}
+.ritual-halo {
+  position: absolute;
+  inset: -7%;
+  border-radius: 999px;
+  border: 1px solid rgba(219, 57, 150, 0.22);
+  pointer-events: none;
+}
+.ritual-words {
+  min-height: 240px;
+}
+@media (min-width: 768px) {
+  .ritual-words {
+    display: grid;
+    flex: 1;
+    min-height: 300px;
+  }
+  .ritual-step {
+    grid-area: 1 / 1;
+  }
+}
+.ritual-step-num {
+  font-family: var(--font-jbmono);
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--flame);
+}
+.ritual-step-title {
+  margin-top: 16px;
+  font-family: var(--font-playfair);
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.ritual-step-desc {
+  margin-top: 20px;
+  max-width: 46ch;
+  font-size: clamp(15px, 1.3vw, 17.5px);
+  line-height: 1.7;
+  color: rgba(10, 33, 41, 0.72);
+}
+.ritual-progress {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ritual-progress {
+    display: flex;
+    gap: 10px;
+  }
+}
+.ritual-dot {
+  position: relative;
+  width: 44px;
+  height: 2px;
+  background: rgba(10, 33, 41, 0.14);
+  overflow: hidden;
+  border-radius: 99px;
+}
+.ritual-dot-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--flame);
+  transform: scaleX(0);
+  transform-origin: left;
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ritual-step {
+    margin-top: 34px;
+  }
+  .ritual-step:first-child {
+    margin-top: 0;
+  }
+}
+
+/* ============================================================
+   МОМЕНТЫ — фотоколлаж
+   ============================================================ */
+.moment-card {
+  will-change: transform;
+}
+
+/* ============================================================
+   Страница входа/регистрации (вместо модалки)
+   ============================================================ */
+.auth-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 108px 18px 56px;
+  overflow: hidden;
+}
+.auth-page-glow {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 74vw;
+  height: 74vw;
+  margin-left: -37vw;
+  margin-top: -37vw;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(5, 147, 198, 0.12), transparent 62%);
+  filter: blur(80px);
+  pointer-events: none;
+}
+.auth-page .auth-card {
+  box-shadow: 0 60px 140px -50px rgba(4, 21, 28, 0.45);
+}
+
+/* ============================================================
+   НАСТРОЙКИ БЛОКНОТА — как в Obsidian: слева разделы, справа содержание
+   ============================================================ */
+.nb-settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 16px 16px;
+  background: rgba(2, 10, 14, 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: nb-fade-in 0.25s ease both;
+}
+@keyframes nb-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.nb-settings {
+  display: grid;
+  grid-template-columns: 228px 1fr;
+  width: min(960px, 96vw);
+  max-height: 88vh;
+  border-radius: 20px;
+  border: 1px solid var(--nb-line);
+  background: color-mix(in srgb, var(--nb-panel) 92%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 60px 140px -50px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  animation: nb-pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes nb-pop-in {
+  from { transform: translateY(18px) scale(0.985); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.nb-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--nb-line);
+  background: color-mix(in srgb, var(--nb-bg) 45%, transparent);
+  overflow-y: auto;
+}
+.nb-settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--nb-muted);
+  text-align: left;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.nb-settings-nav button:hover {
+  color: var(--nb-text);
+  background: rgba(252, 255, 255, 0.05);
+}
+.nb-settings-nav button.is-active {
+  color: var(--nb-text);
+  background: color-mix(in srgb, var(--flame) 16%, transparent);
+}
+.nb-settings-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nb-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--nb-line);
+}
+.nb-settings-content {
+  padding: 8px 20px 28px;
+  overflow-y: auto;
+}
+.nb-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--nb-line) 60%, transparent);
+}
+.nb-set-row:last-child {
+  border-bottom: none;
+}
+.nb-set-info {
+  min-width: 0;
+}
+.nb-set-name {
+  font-size: 13.5px;
+  color: var(--nb-text);
+}
+.nb-set-desc {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--nb-muted);
+}
+.nb-set-control {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* сегментный переключатель */
+.nb-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  border: 1px solid var(--nb-line);
+  background: color-mix(in srgb, var(--nb-bg) 55%, transparent);
+}
+.nb-seg button {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--nb-muted);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.nb-seg button:hover {
+  color: var(--nb-text);
+}
+.nb-seg button.is-active {
+  color: #fff;
+  background: color-mix(in srgb, var(--flame) 82%, transparent);
+}
+.nb-root[data-theme="light"] .nb-seg button.is-active {
+  color: #fff;
+}
+/* переключатель-тумблер */
+.nb-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--nb-line);
+  background: color-mix(in srgb, var(--nb-bg) 55%, transparent);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+.nb-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--nb-muted);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+.nb-switch.is-on {
+  background: color-mix(in srgb, var(--flame) 78%, transparent);
+  border-color: color-mix(in srgb, var(--flame) 82%, transparent);
+}
+.nb-switch.is-on::after {
+  transform: translateX(18px);
+  background: #fff;
+}
+/* диапазон */
+.nb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 150px;
+  height: 4px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--nb-text) 18%, transparent);
+  outline: none;
+}
+.nb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--flame);
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+.nb-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--flame);
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+/* палитра акцентов */
+.nb-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.nb-swatch:hover {
+  transform: scale(1.12);
+}
+.nb-swatch.is-active {
+  border-color: var(--nb-text);
+}
+/* миниатюры фоновой картинки */
+.nb-bgthumb {
+  width: 52px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--nb-line);
+  background-size: cover;
+  background-position: center;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.nb-bgthumb:hover {
+  transform: scale(1.05);
+}
+.nb-bgthumb.is-active {
+  border-color: var(--flame);
+  box-shadow: 0 0 0 1px var(--flame);
+}
+/* список хоткеев */
+.nb-hotkey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--nb-line) 60%, transparent);
+  font-size: 13px;
+  color: var(--nb-text);
+}
+.nb-hotkey:last-child {
+  border-bottom: none;
+}
+.nb-key {
+  font-family: var(--font-jbmono);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--nb-line);
+  background: color-mix(in srgb, var(--nb-bg) 60%, transparent);
+  color: var(--nb-muted);
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .nb-settings {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+  }
+  .nb-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--nb-line);
+  }
+  .nb-settings-nav button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .nb-set-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* ============================================================
+   Светлая тема блокнота — «бумага»: переопределяем палитру панелей
+   ============================================================ */
+.nb-root[data-theme="light"] {
+  --nb-line: rgba(10, 33, 41, 0.12);
+  --nb-panel: #eef4f6;
+  --nb-panel-2: #f7fafb;
+  --nb-muted: rgba(10, 33, 41, 0.58);
+  --nb-text: #10242c;
+  --nb-faint: rgba(10, 33, 41, 0.42);
+  --nb-hover: rgba(10, 33, 41, 0.07);
+  --nb-bg: #e7eff2;
+}
+.nb-root[data-theme="light"] .nb-tabbar {
+  background: color-mix(in srgb, #f7fafb 88%, transparent);
+  border-bottom-color: var(--nb-line);
+}
+.nb-root[data-theme="light"] .nb-tab:hover {
+  background: rgba(10, 33, 41, 0.05);
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-tab.is-active {
+  background: #ffffff;
+  border-color: var(--nb-line);
+  color: var(--nb-text);
+  box-shadow: 0 -8px 18px -14px rgba(219, 57, 150, 0.4);
+}
+.nb-root[data-theme="light"] .nb-burger,
+.nb-root[data-theme="light"] .nb-icon-btn {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-icon-btn:hover {
+  color: var(--nb-text);
+  border-color: rgba(5, 147, 198, 0.55);
+  background: rgba(5, 147, 198, 0.08);
+}
+.nb-root[data-theme="light"] .nb-sync {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-sidebar {
+  background: color-mix(in srgb, #eef4f6 88%, transparent);
+}
+.nb-root[data-theme="light"] .nb-search {
+  background: rgba(255, 255, 255, 0.75);
+}
+.nb-root[data-theme="light"] .nb-search input {
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-ghost-btn {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-ghost-btn:hover {
+  color: var(--nb-text);
+  background: rgba(5, 147, 198, 0.08);
+}
+.nb-root[data-theme="light"] .nb-item {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-item:hover {
+  background: rgba(10, 33, 41, 0.05);
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-item.is-active {
+  background: rgba(219, 57, 150, 0.09);
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-item-act {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-item-act:hover {
+  color: var(--nb-text);
+  background: rgba(10, 33, 41, 0.07);
+}
+.nb-root[data-theme="light"] .nb-folder-add input,
+.nb-root[data-theme="light"] .nb-folder-rename {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-empty {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-tag {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-tag:hover {
+  color: var(--nb-text);
+  border-color: rgba(5, 147, 198, 0.5);
+}
+.nb-root[data-theme="light"] .nb-user {
+  background: color-mix(in srgb, #e2ebef 70%, transparent);
+}
+.nb-root[data-theme="light"] .nb-breadcrumb {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-title-input {
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-title-input::placeholder {
+  color: rgba(10, 33, 41, 0.35);
+}
+.nb-root[data-theme="light"] .nb-mode-btn {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-mode-btn:hover {
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-mode-btn.is-active {
+  color: var(--nb-text);
+  background: rgba(5, 147, 198, 0.1);
+  border-color: rgba(5, 147, 198, 0.4);
+}
+.nb-root[data-theme="light"] .nb-toolbar {
+  background: rgba(255, 255, 255, 0.7);
+}
+.nb-root[data-theme="light"] .nb-tool {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-tool:hover {
+  color: var(--flame);
+  background: rgba(219, 57, 150, 0.1);
+}
+.nb-root[data-theme="light"] .nb-editor {
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-editor::placeholder {
+  color: rgba(10, 33, 41, 0.3);
+}
+.nb-root[data-theme="light"] .md-body {
+  color: rgba(16, 36, 44, 0.88);
+}
+.nb-root[data-theme="light"] .md-body h1,
+.nb-root[data-theme="light"] .md-body h2,
+.nb-root[data-theme="light"] .md-body h3,
+.nb-root[data-theme="light"] .md-body h4 {
+  color: #10242c;
+}
+.nb-root[data-theme="light"] .md-body strong {
+  color: #10242c;
+}
+.nb-root[data-theme="light"] .md-body em {
+  color: #a02567;
+}
+.nb-root[data-theme="light"] .md-body a {
+  color: #0472a0;
+}
+.nb-root[data-theme="light"] .md-body blockquote {
+  background: rgba(219, 57, 150, 0.06);
+  color: rgba(16, 36, 44, 0.75);
+}
+.nb-root[data-theme="light"] .md-body code {
+  background: rgba(5, 147, 198, 0.09);
+  border-color: rgba(5, 147, 198, 0.25);
+  color: #045e80;
+}
+.nb-root[data-theme="light"] .md-body pre {
+  background: #0a2129;
+  border-color: var(--nb-line);
+}
+.nb-root[data-theme="light"] .md-body pre code {
+  color: #cfe6ef;
+}
+.nb-root[data-theme="light"] .md-body th {
+  background: rgba(5, 147, 198, 0.08);
+  color: #10242c;
+}
+.nb-root[data-theme="light"] .md-tag {
+  background: rgba(5, 147, 198, 0.1);
+  color: #045e80 !important;
+}
+.nb-root[data-theme="light"] .md-att {
+  background: rgba(10, 33, 41, 0.05);
+  color: var(--nb-text) !important;
+}
+.nb-root[data-theme="light"] .md-gh {
+  background: rgba(10, 33, 41, 0.05);
+  color: var(--nb-text) !important;
+}
+.nb-root[data-theme="light"] .nb-aside {
+  background: color-mix(in srgb, #eef4f6 60%, transparent);
+}
+.nb-root[data-theme="light"] .nb-props dt {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-props dd {
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .nb-link-row {
+  color: var(--nb-muted);
+}
+.nb-root[data-theme="light"] .nb-link-row:hover {
+  color: var(--nb-text);
+  background: rgba(219, 57, 150, 0.08);
+}
+.nb-root[data-theme="light"] .nb-code-view {
+  background: rgba(10, 33, 41, 0.05);
+  color: #10242c;
+}
+.nb-root[data-theme="light"] .nb-sheet-sidebar {
+  background: #eef4f6;
+}
+
+/* Размер шрифта и интервал редактора из настроек */
+.nb-root .nb-editor {
+  font-size: var(--nb-editor-size);
+  line-height: var(--nb-editor-lh);
+}
+
+/* Призрачные кнопки в светлой теме блокнота — тёмная обводка вместо белой */
+.nb-root[data-theme="light"] .btn-ghost-inv {
+  border-color: rgba(10, 33, 41, 0.3);
+  color: var(--nb-text);
+}
+.nb-root[data-theme="light"] .btn-ghost-inv:hover {
+  border-color: var(--nb-text);
+  background: rgba(10, 33, 41, 0.06);
 }

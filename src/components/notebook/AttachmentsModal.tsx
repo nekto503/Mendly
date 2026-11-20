@@ -165,20 +165,20 @@ export default function AttachmentsModal() {
         role="dialog"
         aria-modal="true"
         aria-label="Вложение"
-        className="mx-auto mt-[8vh] max-h-[86vh] w-[min(560px,94vw)] overflow-y-auto rounded-2xl border border-white/10 bg-[#06202b] shadow-2xl"
+        className="mx-auto mt-[8vh] max-h-[86vh] w-[min(560px,94vw)] overflow-y-auto rounded-2xl border border-[color:var(--nb-line)] bg-[color:var(--nb-panel)] shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Заголовок */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#06202b] px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[color:var(--nb-line)] bg-[color:var(--nb-panel)] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <Paperclip className="h-4 w-4 text-[#db3996]" />
-            <h2 className="font-display text-[16px] font-semibold text-[#e8f4f8]">Вложение</h2>
+            <h2 className="font-display text-[16px] font-semibold text-[color:var(--nb-text)]">Вложение</h2>
           </div>
           <button
             type="button"
             onClick={() => setAttachModal(false)}
             aria-label="Закрыть"
-            className="rounded-lg p-1.5 text-[rgba(232,244,248,0.55)] transition-colors hover:bg-white/10 hover:text-[#e8f4f8]"
+            className="rounded-lg p-1.5 text-[color:var(--nb-muted)] transition-colors hover:bg-[color:var(--nb-hover)] hover:text-[color:var(--nb-text)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -189,7 +189,7 @@ export default function AttachmentsModal() {
           <div className="space-y-1.5">
             <Label
               htmlFor="att-name"
-              className="text-[12px] font-medium text-[rgba(232,244,248,0.55)]"
+              className="text-[12px] font-medium text-[color:var(--nb-muted)]"
             >
               Имя файла
             </Label>
@@ -200,12 +200,12 @@ export default function AttachmentsModal() {
               placeholder="смета.txt"
               autoComplete="off"
               spellCheck={false}
-              className="border-white/10 bg-white/[0.04] text-[14px] text-[#e8f4f8] placeholder:text-[rgba(232,244,248,0.35)]"
+              className="border-[color:var(--nb-line)] bg-[color:var(--nb-hover)] text-[14px] text-[color:var(--nb-text)] placeholder:text-[color:var(--nb-faint)]"
             />
           </div>
 
           {/* Тип содержимого */}
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <div className="flex gap-1 rounded-xl border border-[color:var(--nb-line)] bg-[color:var(--nb-hover)] p-1">
             {KINDS.map((k) => {
               const Icon = k.icon;
               const isActiveKind = kind === k.value;
@@ -217,8 +217,8 @@ export default function AttachmentsModal() {
                   className={cn(
                     "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] transition-colors",
                     isActiveKind
-                      ? "bg-white/10 text-[#e8f4f8]"
-                      : "text-[rgba(232,244,248,0.55)] hover:text-[rgba(232,244,248,0.85)]"
+                      ? "bg-[color:var(--nb-hover)] text-[color:var(--nb-text)]"
+                      : "text-[color:var(--nb-muted)] hover:text-[color:var(--nb-text)]"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -231,25 +231,25 @@ export default function AttachmentsModal() {
           {kind === "image" ? (
             <div className="space-y-3">
               {/* Зона загрузки картинки */}
-              <label className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-5 text-center transition-colors hover:border-[#db3996]/60">
+              <label className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-[color:var(--nb-line)] border-dashed bg-[color:var(--nb-hover)] px-4 py-5 text-center transition-colors hover:border-[#db3996]/60">
                 <input type="file" accept="image/*" className="hidden" onChange={onPickImage} />
-                <Upload className="h-4 w-4 text-[rgba(232,244,248,0.55)]" />
-                <span className="text-[13px] text-[rgba(232,244,248,0.78)]">Выбрать файл</span>
-                <span className="text-[11px] text-[rgba(232,244,248,0.45)]">
+                <Upload className="h-4 w-4 text-[color:var(--nb-muted)]" />
+                <span className="text-[13px] text-[color:var(--nb-text)] opacity-90">Выбрать файл</span>
+                <span className="text-[11px] text-[color:var(--nb-faint)]">
                   PNG, JPG, WEBP — до 400 КБ
                 </span>
               </label>
 
               {picked && imageData && (
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="flex items-center gap-3 rounded-xl border border-[color:var(--nb-line)] bg-[color:var(--nb-hover)] p-3">
                   <img
                     src={imageData}
                     alt={picked.name}
                     className="h-24 w-24 rounded-lg object-cover"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] text-[#e8f4f8]">{picked.name}</p>
-                    <p className="text-[11px] text-[rgba(232,244,248,0.45)]">
+                    <p className="truncate text-[13px] text-[color:var(--nb-text)]">{picked.name}</p>
+                    <p className="text-[11px] text-[color:var(--nb-faint)]">
                       {(picked.size / 1024).toFixed(1)} КБ
                     </p>
                   </div>
@@ -263,7 +263,7 @@ export default function AttachmentsModal() {
               onChange={(e) => setContent(e.target.value)}
               placeholder="содержимое файла…"
               className={cn(
-                "min-h-[168px] border-white/10 bg-white/[0.04] text-[14px] text-[#e8f4f8] placeholder:text-[rgba(232,244,248,0.35)]",
+                "min-h-[168px] border-[color:var(--nb-line)] bg-[color:var(--nb-hover)] text-[14px] text-[color:var(--nb-text)] placeholder:text-[color:var(--nb-faint)]",
                 kind === "code" && "font-mono"
               )}
             />
@@ -276,11 +276,11 @@ export default function AttachmentsModal() {
                 id="att-insert"
                 checked={insertLink}
                 onCheckedChange={(v) => setInsertLink(v === true)}
-                className="border-white/20 data-[state=checked]:border-[#db3996] data-[state=checked]:bg-[#db3996]"
+                className="border-[color:var(--nb-line)] data-[state=checked]:border-[#db3996] data-[state=checked]:bg-[#db3996]"
               />
               <Label
                 htmlFor="att-insert"
-                className="cursor-pointer text-[13px] font-normal text-[rgba(232,244,248,0.78)]"
+                className="cursor-pointer text-[13px] font-normal text-[color:var(--nb-text)] opacity-90"
               >
                 Вставить ссылку в открытую заметку
               </Label>
@@ -301,12 +301,12 @@ export default function AttachmentsModal() {
         </form>
 
         {/* Уже сохранённые вложения */}
-        <div className="border-t border-white/10 px-5 py-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgba(232,244,248,0.4)]">
+        <div className="border-t border-[color:var(--nb-line)] px-5 py-4">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--nb-faint)]">
             Уже сохранённые
           </p>
           {attachments.length === 0 ? (
-            <p className="mt-2 text-[13px] text-[rgba(232,244,248,0.55)]">
+            <p className="mt-2 text-[13px] text-[color:var(--nb-muted)]">
               Вложений пока нет — они появятся здесь
             </p>
           ) : (
@@ -317,12 +317,12 @@ export default function AttachmentsModal() {
                 return (
                   <li
                     key={a.id}
-                    className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2"
+                    className="flex items-center gap-3 rounded-xl border border-[color:var(--nb-line)] bg-[color:var(--nb-hover)] px-3 py-2"
                   >
-                    <Icon className="h-4 w-4 shrink-0 text-[rgba(232,244,248,0.55)]" />
+                    <Icon className="h-4 w-4 shrink-0 text-[color:var(--nb-muted)]" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] text-[#e8f4f8]">{a.name}</p>
-                      <p className="text-[11px] text-[rgba(232,244,248,0.45)]">
+                      <p className="truncate text-[13px] text-[color:var(--nb-text)]">{a.name}</p>
+                      <p className="text-[11px] text-[color:var(--nb-faint)]">
                         {(a.size / 1024).toFixed(1)} КБ
                         {noteTitle ? ` · в заметке «${noteTitle}»` : ""}
                       </p>
@@ -332,7 +332,7 @@ export default function AttachmentsModal() {
                       onClick={() => openAttachment(a.id)}
                       aria-label={`Открыть ${a.name}`}
                       title="Открыть вложение"
-                      className="rounded-lg p-1.5 text-[rgba(232,244,248,0.55)] transition-colors hover:bg-white/10 hover:text-[#e8f4f8]"
+                      className="rounded-lg p-1.5 text-[color:var(--nb-muted)] transition-colors hover:bg-[color:var(--nb-hover)] hover:text-[color:var(--nb-text)]"
                     >
                       <SquareArrowOutUpRight className="h-3.5 w-3.5" />
                     </button>

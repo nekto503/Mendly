@@ -140,7 +140,7 @@ export default function Tape() {
         >
           <div className="tape-intro flex shrink-0 flex-col justify-center md:w-[36vw]">
             <h2 className="section-label">
-              <span className="idx">03</span>детали и процесс
+              <span className="idx">02</span>детали и процесс
             </h2>
             <p className="tape-title">
               Детали,

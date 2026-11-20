@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { backlinksFor, extractLinks, pluralRu, useNotebook } from "./store";
+import { useSettings } from "./settings";
 import { exportNotePdf } from "./export-pdf";
 import MarkdownPreview from "./MarkdownPreview";
 import type { Note } from "./types";
@@ -67,6 +68,10 @@ export default function NoteWorkarea({ note }: Props) {
   const openNote = useNotebook((s) => s.openNote);
   const createNote = useNotebook((s) => s.createNote);
   const saving = useNotebook((s) => s.saving);
+  // Настройки редактора: орфография, счётчик слов, подтверждение удаления
+  const spellcheck = useSettings((s) => s.settings.spellcheck);
+  const showWordCount = useSettings((s) => s.settings.showWordCount);
+  const confirmDelete = useSettings((s) => s.settings.confirmDelete);
 
   const [buffer, setBuffer] = useState(note.content);
   const [title, setTitle] = useState(note.title);
@@ -302,10 +307,15 @@ export default function NoteWorkarea({ note }: Props) {
               type="button"
               className="nb-icon-btn"
               onClick={() => {
-                if (window.confirm(`«${title}» уедет в корзину. Вернуть можно там же.`)) {
-                  trashNote(note.id);
-                  toast.success("Заметка в корзине");
+                if (confirmDelete) {
+                  if (window.confirm(`«${title}» уедет в корзину. Вернуть можно там же.`)) {
+                    trashNote(note.id);
+                    toast.success("Заметка в корзине");
+                  }
+                  return;
                 }
+                trashNote(note.id);
+                toast.success("Заметка в корзине");
               }}
               aria-label="Удалить в корзину"
               title="В корзину"
@@ -347,9 +357,11 @@ export default function NoteWorkarea({ note }: Props) {
                 <t.icon className="h-3.5 w-3.5" />
               </button>
             ))}
-            <span className="ml-auto pr-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
-              {stats.words} {pluralRu(stats.words, "слово", "слова", "слов")}
-            </span>
+            {showWordCount && (
+              <span className="ml-auto pr-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[color:var(--nb-faint)]">
+                {stats.words} {pluralRu(stats.words, "слово", "слова", "слов")}
+              </span>
+            )}
           </div>
         )}
 
@@ -362,7 +374,7 @@ export default function NoteWorkarea({ note }: Props) {
               value={buffer}
               onChange={(e) => onBufferChange(e.target.value)}
               onKeyDown={onKeyDown}
-              spellCheck={false}
+              spellCheck={spellcheck}
               placeholder={"Пиши… markdown поддерживается:\n# заголовок\n- список\n**жирный**, *курсив*\n[[ссылка на заметку]]\n#тег"}
               aria-label="Текст заметки в markdown"
             />

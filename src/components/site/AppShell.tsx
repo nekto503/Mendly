@@ -9,19 +9,20 @@ import Preloader from "@/components/mindly/Preloader";
 import InkCursor from "./InkCursor";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
-import AuthModal from "./AuthModal";
+import AuthView from "./AuthView";
 import HomeView from "./HomeView";
 import FeaturesView from "./FeaturesView";
 import NotebookApp from "@/components/notebook/NotebookApp";
 import { fetchMe } from "@/components/notebook/api";
 import type { PublicUser } from "@/components/notebook/types";
 
-export type SiteView = "home" | "features" | "notebook";
+export type SiteView = "home" | "features" | "notebook" | "auth";
 
 const HASHES: Record<SiteView, string> = {
   home: "#/",
   features: "#/features",
   notebook: "#/notebook",
+  auth: "#/auth",
 };
 
 function viewFromHash(): SiteView {
@@ -29,25 +30,33 @@ function viewFromHash(): SiteView {
   const h = window.location.hash;
   if (h.startsWith("#/features")) return "features";
   if (h.startsWith("#/notebook")) return "notebook";
+  if (h.startsWith("#/auth")) return "auth";
   return "home";
 }
 
 // Корневой оркестратор: вкладки продукта на единственном маршруте «/»,
-// Lenis ↔ ScrollTrigger, прелоадер, курсор «перо и чернила», сессия, модалка входа
+// Lenis ↔ ScrollTrigger, прелоадер, курсор «перо и чернила», сессия.
+// Блокнот без аккаунта показывает страницу входа — редирект выводится из состояния,
+// поэтому после входа пользователь сразу попадает в блокнот без лишних переходов.
 export default function AppShell() {
   const [view, setView] = useState<SiteView>("home");
   const [user, setUser] = useState<PublicUser | null>(null);
-  const [authOpen, setAuthOpen] = useState(false);
+  const [sessionReady, setSessionReady] = useState(false);
   const [authTab, setAuthTab] = useState<"login" | "register">("login");
   const [ready, setReady] = useState(false);
   // Маркетинговые вью держатся смонтированными: GSAP и SplitText мутируют их DOM,
   // поэтому размонтирование вкладок опасно — переключаем видимостью
   const [featuresMounted, setFeaturesMounted] = useState(false);
-  const barRef = useRef<HTMLSpanElement>(null);
   const homeWrapRef = useRef<HTMLDivElement>(null);
   const featuresWrapRef = useRef<HTMLDivElement>(null);
+  const authWrapRef = useRef<HTMLDivElement>(null);
+  const userRef = useRef<PublicUser | null>(null);
 
-  const navigate = useCallback((to: SiteView) => {
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  const setHashView = useCallback((to: SiteView) => {
     if (to === viewFromHash()) {
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
@@ -55,10 +64,18 @@ export default function AppShell() {
     window.location.hash = HASHES[to];
   }, []);
 
-  const openAuth = useCallback((tab: "login" | "register" = "login") => {
-    setAuthTab(tab);
-    setAuthOpen(true);
-  }, []);
+  const navigate = useCallback(
+    (to: SiteView) => {
+      // Блокнот требует аккаунта: без сессии хэш остаётся «#/notebook»,
+      // а вид выводом ниже превращается в страницу входа
+      if (to === "notebook" && !userRef.current) {
+        setHashView("notebook");
+        return;
+      }
+      setHashView(to);
+    },
+    [setHashView]
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -70,11 +87,21 @@ export default function AppShell() {
     toast.success("Вы вышли из аккаунта — мысли остались на месте");
   }, []);
 
+  // «Войти» в шапке и подвале: открываем страницу входа с нужной вкладкой
+  const openAuth = useCallback(
+    (tab: "login" | "register") => {
+      setAuthTab(tab);
+      setHashView("auth");
+    },
+    [setHashView]
+  );
+
   /* ---------- сессия ---------- */
   useEffect(() => {
     fetchMe()
       .then(setUser)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setSessionReady(true));
   }, []);
 
   /* ---------- hash-роутинг вкладок ---------- */
@@ -89,7 +116,7 @@ export default function AppShell() {
     };
   }, []);
 
-  /* ---------- Lenis, прогресс-бар, якоря ---------- */
+  /* ---------- Lenis, якоря ---------- */
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -106,15 +133,6 @@ export default function AppShell() {
       gsap.ticker.lagSmoothing(0);
       lenis.stop(); // на время прелоадера скролл заблокирован
     }
-
-    // Прогресс-бар: линия 2px акцента, scaleX по прогрессу
-    const st = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        if (barRef.current) gsap.set(barRef.current, { scaleX: self.progress });
-      },
-    });
 
     // Ссылки-вкладки «#/…» переключают вид, обычные якоря — плавный скролл
     const onClick = (e: MouseEvent) => {
@@ -147,7 +165,6 @@ export default function AppShell() {
     return () => {
       document.removeEventListener("click", onClick);
       window.removeEventListener("load", refresh);
-      st.kill();
       if (lenis && raf) {
         gsap.ticker.remove(raf);
         lenis.destroy();
@@ -156,9 +173,15 @@ export default function AppShell() {
     };
   }, [navigate]);
 
+  /* ---------- доступ к вкладкам: блокнот требует аккаунта ---------- */
+  // Блокнот без сессии превращается в страницу входа; вошедшему страница входа не нужна
+  const gatedToNotebook = view === "notebook" && sessionReady && !user;
+  const gatedFromAuth = view === "auth" && sessionReady && user !== null;
+  const effectiveView: SiteView = gatedToNotebook ? "auth" : gatedFromAuth ? "home" : view;
+
   /* ---------- реакция на смену вкладки ---------- */
   useEffect(() => {
-    const isNotebook = view === "notebook";
+    const isNotebook = effectiveView === "notebook";
     window.scrollTo(0, 0);
     document.documentElement.classList.toggle("nb-lock", isNotebook);
     if (isNotebook) {
@@ -167,20 +190,20 @@ export default function AppShell() {
       lenisHolder.current?.start();
     }
     // Запоминаем, что вкладку «Возможности» уже открывали — после этого она живёт скрытой
-    if (view === "features") {
+    if (effectiveView === "features") {
       const raf = requestAnimationFrame(() => setFeaturesMounted(true));
       return () => cancelAnimationFrame(raf);
     }
     const t = window.setTimeout(() => ScrollTrigger.refresh(), 90);
     return () => window.clearTimeout(t);
-  }, [view]);
+  }, [effectiveView]);
 
   // Пересчёт после монтирования «Возможностей» и переключении видимости вью
   useEffect(() => {
     if (!featuresMounted) return;
     const t = window.setTimeout(() => ScrollTrigger.refresh(), 120);
     return () => window.clearTimeout(t);
-  }, [featuresMounted, view]);
+  }, [featuresMounted, effectiveView]);
 
   // Скрытым вью глушим триггеры, показанным — включаем (пины и скрабы не живут в display:none)
   useEffect(() => {
@@ -195,59 +218,89 @@ export default function AppShell() {
         }
       });
     };
-    control(homeWrap, view === "home");
-    control(featuresWrap, view === "features");
-  }, [view, featuresMounted]);
+    control(homeWrap, effectiveView === "home");
+    control(featuresWrap, effectiveView === "features");
+  }, [effectiveView, featuresMounted]);
+
+  // Мягкое проявление вкладки при каждом переключении: перезапускаем CSS-анимацию
+  useEffect(() => {
+    const wrap =
+      effectiveView === "home"
+        ? homeWrapRef.current
+        : effectiveView === "features"
+          ? featuresWrapRef.current
+          : effectiveView === "auth"
+            ? authWrapRef.current
+            : null;
+    if (!wrap) return;
+    wrap.classList.remove("view-shell");
+    // принудительный reflow — чтобы анимация переигралась
+    void wrap.offsetWidth;
+    wrap.classList.add("view-shell");
+  }, [effectiveView, featuresMounted]);
 
   // Отпускаем скролл, когда прелоадер уходит
   useEffect(() => {
     if (ready) lenisHolder.current?.start();
   }, [ready]);
 
-  const isNotebook = view === "notebook";
+  const isNotebook = effectiveView === "notebook";
+
+  // После успешного входа вид пересчитается сам: если хэш «#/notebook» — сразу блокнот
+  const handleAuthed = useCallback((u: PublicUser) => {
+    setUser(u);
+  }, []);
 
   return (
     <div className="relative flex min-h-screen flex-col">
       <div className="noise" aria-hidden="true" />
       {!isNotebook && (
-        <div className="progress-line" aria-hidden="true">
-          <span ref={barRef} />
-        </div>
-      )}
-      {!isNotebook && (
-        <SiteHeader view={view} onNav={navigate} user={user} onOpenAuth={openAuth} onLogout={logout} />
+        <SiteHeader
+          view={effectiveView}
+          onNav={navigate}
+          user={user}
+          onOpenAuth={openAuth}
+          onLogout={logout}
+        />
       )}
       <Preloader onDone={() => setReady(true)} />
       <InkCursor />
-      <AuthModal
-        open={authOpen}
-        onOpenChange={setAuthOpen}
-        initialTab={authTab}
-        onAuthed={(u) => {
-          setUser(u);
-          setAuthOpen(false);
-        }}
-      />
       {/* Блочный контейнер; пины ScrollTrigger не должны жить во flex-обёртке.
           Маркетинговые вью не размонтируются — GSAP мутирует их DOM, вкладки переключаются видимостью */}
       <main className="flex-1">
         <div
           ref={homeWrapRef}
-          className={view === "home" ? "" : "hidden"}
-          inert={view === "home" ? undefined : true}
+          className={effectiveView === "home" ? "" : "hidden"}
+          inert={effectiveView === "home" ? undefined : true}
         >
-          <HomeView start={ready} user={user} onNavigate={navigate} onOpenAuth={openAuth} />
+          <HomeView
+            start={ready}
+            user={user}
+            onNavigate={navigate}
+            onOpenAuth={openAuth}
+          />
         </div>
         {featuresMounted && (
           <div
             ref={featuresWrapRef}
-            className={view === "features" ? "" : "hidden"}
-            inert={view === "features" ? undefined : true}
+            className={effectiveView === "features" ? "" : "hidden"}
+            inert={effectiveView === "features" ? undefined : true}
           >
             <FeaturesView />
           </div>
         )}
-        {view === "notebook" && <NotebookApp user={user} onOpenAuth={openAuth} />}
+        {effectiveView === "auth" && !user && (
+          <div ref={authWrapRef}>
+            <AuthView
+              tab={authTab}
+              onTabChange={setAuthTab}
+              fromNotebook={gatedToNotebook}
+              onAuthed={handleAuthed}
+              onNavigate={navigate}
+            />
+          </div>
+        )}
+        {effectiveView === "notebook" && user && <NotebookApp user={user} onLogout={logout} />}
       </main>
       {!isNotebook && <SiteFooter onNav={navigate} onOpenAuth={openAuth} user={user} />}
     </div>
