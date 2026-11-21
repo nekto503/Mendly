@@ -10,10 +10,12 @@ import InkCursor from "./InkCursor";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import AuthView from "./AuthView";
+import CookieConsent from "./CookieConsent";
 import HomeView from "./HomeView";
 import FeaturesView from "./FeaturesView";
 import NotebookApp from "@/components/notebook/NotebookApp";
 import { fetchMe } from "@/components/notebook/api";
+import { clearRememberCookie } from "@/lib/remember";
 import type { PublicUser } from "@/components/notebook/types";
 
 export type SiteView = "home" | "features" | "notebook" | "auth";
@@ -89,6 +91,7 @@ export default function AppShell() {
     } catch {
       /* даже при сбое сети cookie истечёт сама */
     }
+    clearRememberCookie(); // кука «запомнить меня» чистится вместе с сессией
     setUser(null);
     toast.success("Вы вышли из аккаунта — мысли остались на месте");
   }, []);
@@ -291,6 +294,8 @@ export default function AppShell() {
         />
       )}
       <Preloader onDone={() => setReady(true)} />
+      {/* Разрешение на куки: показывается один раз при заходе, снизу экрана */}
+      <CookieConsent />
       {/* В дневнике курсор обычный: перо живёт только на сайте */}
       {!isNotebook && <InkCursor />}
       {/* Блочный контейнер; пины ScrollTrigger не должны жить во flex-обёртке.

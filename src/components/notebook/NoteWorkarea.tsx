@@ -440,7 +440,7 @@ export default function NoteWorkarea({ note }: Props) {
               onChange={(e) => onBufferChange(e.target.value)}
               onKeyDown={onKeyDown}
               spellCheck={spellcheck}
-              placeholder={"Пиши… markdown поддерживается:\n# заголовок\n- список\n**жирный**, *курсив*\n[[ссылка на заметку]]\n#тег"}
+              placeholder={"Пиши… markdown поддерживается:\n# заголовок\n- список\n**жирный**, *курсив*\n[[ссылка на заметку]]"}
               aria-label="Текст заметки в markdown"
               {...caretEventProps}
             />
@@ -505,7 +505,7 @@ export default function NoteWorkarea({ note }: Props) {
                 openNote(l.id);
                 return;
               }
-              const created = await createNote(null);
+              const created = await createNote(note.folderId);
               if (created) {
                 updateLocalNote(created.id, { title: l.title });
                 await persistNote(created.id, { title: l.title });

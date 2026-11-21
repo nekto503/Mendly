@@ -49,7 +49,6 @@ type NotebookState = {
 
   mode: EditorMode;
   search: string;
-  tagFilter: string | null;
   attachModalOpen: boolean;
   sidebarOpen: boolean; // мобильный сайдбар
   saving: boolean;
@@ -68,7 +67,6 @@ type NotebookState = {
 
   setMode: (m: EditorMode) => void;
   setSearch: (s: string) => void;
-  setTagFilter: (t: string | null) => void;
   setAttachModal: (v: boolean) => void;
   setSidebar: (v: boolean) => void;
 
@@ -101,7 +99,6 @@ export const useNotebook = create<NotebookState>((set, get) => ({
   graphOpen: false,
   mode: "edit",
   search: "",
-  tagFilter: null,
   attachModalOpen: false,
   sidebarOpen: false,
   saving: false,
@@ -155,7 +152,6 @@ export const useNotebook = create<NotebookState>((set, get) => ({
       saving: false,
       lastSynced: null,
       loading: false,
-      tagFilter: null,
       search: "",
     });
   },
@@ -196,7 +192,6 @@ export const useNotebook = create<NotebookState>((set, get) => ({
 
   setMode: (mode) => set({ mode }),
   setSearch: (search) => set({ search }),
-  setTagFilter: (tagFilter) => set({ tagFilter }),
   setAttachModal: (attachModalOpen) => set({ attachModalOpen }),
   setSidebar: (sidebarOpen) => set({ sidebarOpen }),
 
@@ -402,27 +397,6 @@ export function exportActiveNote() {
 }
 
 /* ---------- вычисляемые хелперы ---------- */
-
-// Все теги заметок: из содержимого (#метки, не внутри кода) → отсортировано по частоте
-export function collectTags(notes: Note[]): { tag: string; count: number }[] {
-  const map = new Map<string, number>();
-  for (const n of notes) {
-    if (n.trashed) continue;
-    for (const tag of extractTags(n.content)) {
-      map.set(tag, (map.get(tag) ?? 0) + 1);
-    }
-  }
-  return [...map.entries()]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "ru"));
-}
-
-// #метки вне код-блоков
-export function extractTags(content: string): string[] {
-  const withoutCode = content.replace(/```[\s\S]*?```/g, " ");
-  const found = withoutCode.matchAll(/(?:^|[\s(«"])#([\p{L}\d_-]{2,30})/gu);
-  return [...found].map((m) => m[1].toLowerCase());
-}
 
 // Заметки, ссылающиеся на данную через [[заголовок]]
 export function backlinksFor(note: Note, notes: Note[]): Note[] {

@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { collectTags, useNotebook } from "./store";
+import { useNotebook } from "./store";
 import { useSettings } from "./settings";
 import { avatarColor } from "@/components/site/SiteHeader";
 import type { Folder, Note } from "./types";
@@ -55,8 +55,6 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
   const attachments = useNotebook((s) => s.attachments);
   const search = useNotebook((s) => s.search);
   const setSearch = useNotebook((s) => s.setSearch);
-  const tagFilter = useNotebook((s) => s.tagFilter);
-  const setTagFilter = useNotebook((s) => s.setTagFilter);
   const openNote = useNotebook((s) => s.openNote);
   const openAttachment = useNotebook((s) => s.openAttachment);
   const createNote = useNotebook((s) => s.createNote);
@@ -74,7 +72,6 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
   const user = useNotebook((s) => s.user);
   const tabs = useNotebook((s) => s.tabs);
   const activeKey = useNotebook((s) => s.activeKey);
-  const showTags = useSettings((s) => s.settings.showTags);
   const confirmDelete = useSettings((s) => s.settings.confirmDelete);
   const setSettingsOpen = useSettings((s) => s.setOpen);
 
@@ -93,18 +90,15 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
   const liveNotes = useMemo(() => notes.filter((n) => !n.trashed), [notes]);
   const favorites = useMemo(() => liveNotes.filter((n) => n.starred), [liveNotes]);
   const trashed = useMemo(() => notes.filter((n) => n.trashed), [notes]);
-  const tags = useMemo(() => collectTags(notes), [notes]);
 
   const query = search.trim().toLowerCase();
-  const filtering = Boolean(query || tagFilter);
+  const filtering = Boolean(query);
   const matchedNotes = useMemo(() => {
     if (!filtering) return [];
-    return liveNotes.filter((n) => {
-      if (tagFilter && !n.content.toLowerCase().includes(`#${tagFilter}`)) return false;
-      if (!query) return true;
-      return n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query);
-    });
-  }, [liveNotes, filtering, query, tagFilter]);
+    return liveNotes.filter(
+      (n) => n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query)
+    );
+  }, [liveNotes, filtering, query]);
 
   /* ---------- раскрытие папок ---------- */
   // Ленивая инициализация дерева: ждём, пока папки приедут с сервера,
@@ -176,6 +170,18 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
     return t?.kind === "note" ? t.id : null;
   }, [tabs, activeKey]);
 
+  /* ---------- текущая папка ---------- */
+  // Папка, в которой пользователь находится сейчас: папка открытой заметки.
+  // Кнопка «Заметка» кладёт новую заметку именно сюда.
+  const currentFolderId = useMemo(() => {
+    const note = notes.find((n) => n.id === activeNoteId);
+    return note && !note.trashed ? note.folderId : null;
+  }, [notes, activeNoteId]);
+  const currentFolderName = useMemo(
+    () => folders.find((f) => f.id === currentFolderId)?.name ?? null,
+    [folders, currentFolderId]
+  );
+
   /* ---------- структура дерева ---------- */
   const foldersByParent = useMemo(() => {
     const m = new Map<string | null, Folder[]>();
@@ -200,6 +206,12 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
   }, [liveNotes]);
 
   /* ---------- действия ---------- */
+  // Новая заметка попадает в текущую папку и сразу видна в дереве
+  const handleCreateNote = async () => {
+    const created = await createNote(currentFolderId);
+    if (created) expandParents(created.folderId);
+  };
+
   const commitCreateFolder = async () => {
     const name = newFolderName.trim();
     const parentId = addingFolderIn === "root-folder" ? null : addingFolderIn;
@@ -439,8 +451,13 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
         <button
           type="button"
           className="nb-primary-btn"
-          onClick={() => createNote(null)}
-          aria-label="Создать заметку"
+          onClick={() => void handleCreateNote()}
+          title={
+            currentFolderName
+              ? `Новая заметка появится в папке «${currentFolderName}»`
+              : "Новая заметка появится без папки"
+          }
+          aria-label="Создать заметку в текущей папке"
         >
           <Plus className="h-4 w-4" /> Заметка
         </button>
@@ -528,29 +545,6 @@ export default function Sidebar({ onLogout }: { onLogout: () => void }) {
             </div>
           )}
         </section>
-
-        {/* Теги */}
-        {showTags && tags.length > 0 && (
-          <section className="nb-tree-section">
-            <p className="nb-tree-head nb-tree-head-static">
-              <span className="nb-tree-head-title">Теги</span>
-            </p>
-            <div className="flex flex-wrap gap-1.5 px-1.5 pt-1">
-              {tags.slice(0, 24).map((t) => (
-                <button
-                  key={t.tag}
-                  type="button"
-                  className={cn("nb-tag", tagFilter === t.tag && "is-active")}
-                  onClick={() => setTagFilter(tagFilter === t.tag ? null : t.tag)}
-                  aria-label={`Фильтр по тегу ${t.tag}`}
-                >
-                  #{t.tag}
-                  <span>{t.count}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* Вложения */}
         {attachments.length > 0 && (

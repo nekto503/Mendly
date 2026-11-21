@@ -111,9 +111,36 @@ export async function getAuthUser(req: NextRequest) {
   return user;
 }
 
-/* ---------- валидация и стартовый набор заметок ---------- */
+/* ---------- валидация и нормализация ---------- */
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Нормализация почты: управляющие символы и угловые скобки выбрасываются,
+// пробелы по краям — тоже, адрес приводится к нижнему регистру
+export function normalizeEmail(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw
+    .replace(/[\u0000-\u001f\u007f<>"'`\\]/g, "")
+    .trim()
+    .toLowerCase()
+    .slice(0, 254);
+}
+
+// Имя пользователя: без управляющих символов, угловых скобок и кавычек-обёрток
+export function sanitizeName(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw
+    .replace(/[\u0000-\u001f\u007f<>]/g, "")
+    .trim()
+    .slice(0, 60);
+}
+
+// Пароль принимается как есть (в хеш уходит целиком), но длину проверяем:
+// слишком длинный пароль — способ уложить сервер, а не защитить аккаунт
+export function isValidPassword(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  return raw.length >= 8 && raw.length <= 128;
+}
 
 // Стартовый контент нового аккаунта: две папки (одна внутри другой) и три заметки-проводника
 export async function seedStarterContent(userId: string) {
@@ -145,11 +172,9 @@ export async function seedStarterContent(userId: string) {
     "| **текст** | жирный |",
     "| *текст* | курсив |",
     "| - пункт | список |",
-    "| #метка | тег |",
     "",
     "> Совет: ссылка на репозиторий github.com/zai-org/GLM-4.5 становится живой карточкой.",
     "",
-    "#инструкция #старт",
   ].join("\n");
 
   const ideas = [
@@ -159,7 +184,6 @@ export async function seedStarterContent(userId: string) {
     "- Список книг, которые «когда-нибудь» — начать сегодня",
     "- Связать заметки о проектах через [[]] и посмотреть на граф",
     "",
-    "#идеи",
   ].join("\n");
 
   const todo = [
@@ -169,7 +193,6 @@ export async function seedStarterContent(userId: string) {
     "- [ ] Записать первую мысль",
     "- [ ] Открыть блокнот с телефона — всё уже здесь",
     "",
-    "#планы",
   ].join("\n");
 
   await db.note.createMany({

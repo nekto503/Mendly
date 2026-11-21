@@ -17,13 +17,17 @@ function transformSegments(src: string, fn: (segment: string) => string): string
 
 const escAttr = (s: string) => s.replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-// Декор исходника до парсинга: [[вики-ссылки]], [[file:вложения]], #теги, голые GitHub-ссылки
+// Защита от HTML-инъекций: угловые скобки в исходнике превращаются в текст,
+// поэтому чужой HTML и обработчики событий не попадут в разметку чтения.
+// Markdown-синтаксис (звёзды, решётки, скобки) при этом не страдает.
+const escHtml = (s: string) => s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Декор исходника до парсинга: [[вики-ссылки]], [[file:вложения]], голые GitHub-ссылки
 export function preDecorate(src: string): string {
   return transformSegments(src, (seg) =>
-    seg
+    escHtml(seg)
       .replace(/\[\[file:([^\]\n]+)\]\]/g, (_m, name: string) => `<a href="#" class="md-att" data-att="${escAttr(name.trim())}">${name.trim()}</a>`)
       .replace(/\[\[([^\]\n|]+)\]\]/g, (_m, name: string) => `<a href="#" class="md-wikilink" data-wikilink="${escAttr(name.trim())}">${name.trim()}</a>`)
-      .replace(/(^|[\s(«>])#([\p{L}\d_-]{2,30})/gu, (_m, pre: string, tag: string) => `${pre}<a href="#" class="md-tag" data-tag="${escAttr(tag.toLowerCase())}">#${tag}</a>`)
       .replace(/(^|[\s(])(https?:\/\/(?:www\.)?github\.com[^\s<)]+)/g, (_m, pre: string, url: string) => `${pre}<a href="${escAttr(url)}" target="_blank" rel="noreferrer" class="md-gh">${url}</a>`)
   );
 }
@@ -101,14 +105,6 @@ export default function MarkdownPreview({ note }: { note: Note }) {
         const att = s.attachments.find((x) => x.name.toLowerCase() === name);
         if (att) s.openAttachment(att.id);
         else s.setAttachModal(true);
-      });
-    });
-
-    /* Теги: клик включает фильтр в сайдбаре */
-    root.querySelectorAll<HTMLAnchorElement>("a.md-tag").forEach((a) => {
-      a.addEventListener("click", (e) => {
-        e.preventDefault();
-        useNotebook.getState().setTagFilter(a.dataset.tag ?? null);
       });
     });
 

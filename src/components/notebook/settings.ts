@@ -24,7 +24,6 @@ export type NotebookSettings = {
   readableWidth: boolean; // ограничивать ширину строки в режиме чтения
   // Файлы и ссылки
   confirmDelete: boolean; // спрашивать подтверждение перед удалением
-  showTags: boolean; // список тегов в сайдбаре
   // Синхронизация
   syncInterval: number; // секунд между фоновыми обновлениями; 0 — выключить
   syncOnFocus: boolean; // обновлять при возврате во вкладку
@@ -44,7 +43,6 @@ export const DEFAULT_SETTINGS: NotebookSettings = {
   showWordCount: true,
   readableWidth: true,
   confirmDelete: true,
-  showTags: true,
   syncInterval: 30,
   syncOnFocus: true,
 };
@@ -88,7 +86,6 @@ function sanitize(raw: unknown): NotebookSettings {
     showWordCount: typeof src.showWordCount === "boolean" ? src.showWordCount : DEFAULT_SETTINGS.showWordCount,
     readableWidth: typeof src.readableWidth === "boolean" ? src.readableWidth : DEFAULT_SETTINGS.readableWidth,
     confirmDelete: typeof src.confirmDelete === "boolean" ? src.confirmDelete : DEFAULT_SETTINGS.confirmDelete,
-    showTags: typeof src.showTags === "boolean" ? src.showTags : DEFAULT_SETTINGS.showTags,
     syncInterval: num(src.syncInterval, 0, 120, DEFAULT_SETTINGS.syncInterval),
     syncOnFocus: typeof src.syncOnFocus === "boolean" ? src.syncOnFocus : DEFAULT_SETTINGS.syncOnFocus,
   };

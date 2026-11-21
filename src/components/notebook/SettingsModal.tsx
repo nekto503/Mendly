@@ -302,9 +302,6 @@ export default function SettingsModal() {
                 <Row name="Подтверждение удаления" desc="Спрашивать перед перемещением заметки в корзину и удалением папок">
                   <Switch on={settings.confirmDelete} onClick={() => update({ confirmDelete: !settings.confirmDelete })} label="Подтверждение удаления" />
                 </Row>
-                <Row name="Теги в сайдбаре" desc="Список #тегов со счётчиками под списком заметок">
-                  <Switch on={settings.showTags} onClick={() => update({ showTags: !settings.showTags })} label="Теги в сайдбаре" />
-                </Row>
                 <Row name="Внутренние ссылки" desc="Формат [[вики-ссылок]]: клик открывает заметку, а если её нет — создаёт">
                   <span className="nb-key">[[заметка]]</span>
                 </Row>

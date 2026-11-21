@@ -1,0 +1,783 @@
+     1→     1→"use client";
+     2→     2→
+     3→     3→import { useEffect, useMemo, useRef, useState } from "react";
+     4→     4→import {
+     5→     5→  ChevronRight,
+     6→     6→  Copy,
+     7→     7→  FileText,
+     8→     8→  FilePlus2,
+     9→     9→  Folder as FolderIcon,
+    10→    10→  FolderOpen,
+    11→    11→  FolderPlus,
+    12→    12→  LogOut,
+    13→    13→  Paperclip,
+    14→    14→  Pencil,
+    15→    15→  Plus,
+    16→    16→  RotateCcw,
+    17→    17→  Search,
+    18→    18→  Settings,
+    19→    19→  Star,
+    20→    20→  Trash2,
+    21→    21→  Undo2,
+    22→    22→  X,
+    23→    23→} from "lucide-react";
+    24→    24→import { toast } from "sonner";
+    25→    25→import { collectTags, useNotebook } from "./store";
+    26→    26→import { useSettings } from "./settings";
+    27→    27→import { avatarColor } from "@/components/site/SiteHeader";
+    28→    28→import type { Folder, Note } from "./types";
+    29→    29→import { cn } from "@/lib/utils";
+    30→    30→
+    31→    31→type CtxTarget =
+    32→    32→  | { kind: "note"; id: string; x: number; y: number }
+    33→    33→  | { kind: "folder"; id: string; x: number; y: number };
+    34→    34→
+    35→    35→type EditTarget = { kind: "note" | "folder"; id: string } | null;
+    36→    36→
+    37→    37→// Ключ дерева раскрытых папок — раскрывшееся остаётся раскрытым между визитами
+    38→    38→const treeKey = (userId: string) => `mindly:tree:${userId}`;
+    39→    39→
+    40→    40→function loadExpanded(userId: string, fallback: string[]): Set<string> {
+    41→    41→  try {
+    42→    42→    const raw = window.localStorage.getItem(treeKey(userId));
+    43→    43→    if (raw) return new Set(JSON.parse(raw) as string[]);
+    44→    44→  } catch {
+    45→    45→    /* первый вход */
+    46→    46→  }
+    47→    47→  return new Set(fallback);
+    48→    48→}
+    49→    49→
+    50→    50→// Левая панель блокнота: поиск, кнопки создания, единое дерево папок и заметок,
+    51→    51→// избранное, теги, вложения, корзина и карточка аккаунта
+    52→    52→export default function Sidebar({ onLogout }: { onLogout: () => void }) {
+    53→    53→  const notes = useNotebook((s) => s.notes);
+    54→    54→  const folders = useNotebook((s) => s.folders);
+    55→    55→  const attachments = useNotebook((s) => s.attachments);
+    56→    56→  const search = useNotebook((s) => s.search);
+    57→    57→  const setSearch = useNotebook((s) => s.setSearch);
+    58→    58→  const tagFilter = useNotebook((s) => s.tagFilter);
+    59→    59→  const setTagFilter = useNotebook((s) => s.setTagFilter);
+    60→    60→  const openNote = useNotebook((s) => s.openNote);
+    61→    61→  const openAttachment = useNotebook((s) => s.openAttachment);
+    62→    62→  const createNote = useNotebook((s) => s.createNote);
+    63→    63→  const duplicateNote = useNotebook((s) => s.duplicateNote);
+    64→    64→  const toggleStar = useNotebook((s) => s.toggleStar);
+    65→    65→  const restoreNote = useNotebook((s) => s.restoreNote);
+    66→    66→  const deleteNoteForever = useNotebook((s) => s.deleteNoteForever);
+    67→    67→  const createFolder = useNotebook((s) => s.createFolder);
+    68→    68→  const renameFolder = useNotebook((s) => s.renameFolder);
+    69→    69→  const deleteFolder = useNotebook((s) => s.deleteFolder);
+    70→    70→  const updateLocalNote = useNotebook((s) => s.updateLocalNote);
+    71→    71→  const persistNote = useNotebook((s) => s.persistNote);
+    72→    72→  const setAttachModal = useNotebook((s) => s.setAttachModal);
+    73→    73→  const setSidebar = useNotebook((s) => s.setSidebar);
+    74→    74→  const user = useNotebook((s) => s.user);
+    75→    75→  const tabs = useNotebook((s) => s.tabs);
+    76→    76→  const activeKey = useNotebook((s) => s.activeKey);
+    77→    77→  const showTags = useSettings((s) => s.settings.showTags);
+    78→    78→  const confirmDelete = useSettings((s) => s.settings.confirmDelete);
+    79→    79→  const setSettingsOpen = useSettings((s) => s.setOpen);
+    80→    80→
+    81→    81→  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+    82→    82→  const [favOpen, setFavOpen] = useState(true);
+    83→    83→  const [trashOpen, setTrashOpen] = useState(false);
+    84→    84→  const [ctx, setCtx] = useState<CtxTarget | null>(null);
+    85→    85→  const [editing, setEditing] = useState<EditTarget>(null);
+    86→    86→  const [editValue, setEditValue] = useState("");
+    87→    87→  // Встроенное создание: null | "root-folder" | folderId (папка внутри папки)
+    88→    88→  const [addingFolderIn, setAddingFolderIn] = useState<string | null | "root-folder" | null>(null);
+    89→    89→  const [newFolderName, setNewFolderName] = useState("");
+    90→    90→
+    91→    91→  const ctxRef = useRef<HTMLDivElement>(null);
+    92→    92→
+    93→    93→  const liveNotes = useMemo(() => notes.filter((n) => !n.trashed), [notes]);
+    94→    94→  const favorites = useMemo(() => liveNotes.filter((n) => n.starred), [liveNotes]);
+    95→    95→  const trashed = useMemo(() => notes.filter((n) => n.trashed), [notes]);
+    96→    96→  const tags = useMemo(() => collectTags(notes), [notes]);
+    97→    97→
+    98→    98→  const query = search.trim().toLowerCase();
+    99→    99→  const filtering = Boolean(query || tagFilter);
+   100→   100→  const matchedNotes = useMemo(() => {
+   101→   101→    if (!filtering) return [];
+   102→   102→    return liveNotes.filter((n) => {
+   103→   103→      if (tagFilter && !n.content.toLowerCase().includes(`#${tagFilter}`)) return false;
+   104→   104→      if (!query) return true;
+   105→   105→      return n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query);
+   106→   106→    });
+   107→   107→  }, [liveNotes, filtering, query, tagFilter]);
+   108→   108→
+   109→   109→  /* ---------- раскрытие папок ---------- */
+   110→   110→  // Ленивая инициализация дерева: ждём, пока папки приедут с сервера,
+   111→   111→  // тогда раскрываем сохранённое либо папки верхнего уровня
+   112→   112→  const [treeInit, setTreeInit] = useState(false);
+   113→   113→  if (user && !treeInit && folders.length > 0) {
+   114→   114→    setTreeInit(true);
+   115→   115→    // По умолчанию раскрываем папки верхнего уровня — новичок сразу видит содержимое
+   116→   116→    const roots = folders.filter((f) => !f.parentId).map((f) => f.id);
+   117→   117→    setExpanded(loadExpanded(user.id, roots));
+   118→   118→  }
+   119→   119→
+   120→   120→  const persistExpanded = (next: Set<string>) => {
+   121→   121→    setExpanded(next);
+   122→   122→    if (!user) return;
+   123→   123→    try {
+   124→   124→      window.localStorage.setItem(treeKey(user.id), JSON.stringify([...next]));
+   125→   125→    } catch {
+   126→   126→      /* приватный режим — дерево живёт до перезагрузки */
+   127→   127→    }
+   128→   128→  };
+   129→   129→
+   130→   130→  const toggleFolder = (id: string) => {
+   131→   131→    const next = new Set(expanded);
+   132→   132→    if (next.has(id)) next.delete(id);
+   133→   133→    else next.add(id);
+   134→   134→    persistExpanded(next);
+   135→   135→  };
+   136→   136→
+   137→   137→  const expandParents = (folderId: string | null) => {
+   138→   138→    if (!folderId) return;
+   139→   139→    const byId = new Map(folders.map((f) => [f.id, f]));
+   140→   140→    const next = new Set(expanded);
+   141→   141→    let cur = byId.get(folderId) ?? null;
+   142→   142→    while (cur) {
+   143→   143→      next.add(cur.id);
+   144→   144→      cur = cur.parentId ? (byId.get(cur.parentId) ?? null) : null;
+   145→   145→    }
+   146→   146→    persistExpanded(next);
+   147→   147→  };
+   148→   148→
+   149→   149→  /* ---------- контекстное меню ---------- */
+   150→   150→  useEffect(() => {
+   151→   151→    if (!ctx) return;
+   152→   152→    const close = (e: MouseEvent) => {
+   153→   153→      if (ctxRef.current && ctxRef.current.contains(e.target as Node)) return;
+   154→   154→      setCtx(null);
+   155→   155→    };
+   156→   156→    const onKey = (e: KeyboardEvent) => {
+   157→   157→      if (e.key === "Escape") setCtx(null);
+   158→   158→    };
+   159→   159→    window.addEventListener("mousedown", close);
+   160→   160→    window.addEventListener("keydown", onKey);
+   161→   161→    return () => {
+   162→   162→      window.removeEventListener("mousedown", close);
+   163→   163→      window.removeEventListener("keydown", onKey);
+   164→   164→    };
+   165→   165→  }, [ctx]);
+   166→   166→
+   167→   167→  const openCtx = (e: React.MouseEvent, kind: "note" | "folder", id: string) => {
+   168→   168→    e.preventDefault();
+   169→   169→    e.stopPropagation();
+   170→   170→    setCtx({ kind, id, x: e.clientX, y: e.clientY });
+   171→   171→  };
+   172→   172→
+   173→   173→  /* ---------- активная заметка ---------- */
+   174→   174→  const activeNoteId = useMemo(() => {
+   175→   175→    const t = tabs.find((x) => x.key === activeKey);
+   176→   176→    return t?.kind === "note" ? t.id : null;
+   177→   177→  }, [tabs, activeKey]);
+   178→   178→
+   179→   179→  /* ---------- структура дерева ---------- */
+   180→   180→  const foldersByParent = useMemo(() => {
+   181→   181→    const m = new Map<string | null, Folder[]>();
+   182→   182→    for (const f of folders) {
+   183→   183→      const arr = m.get(f.parentId ?? null) ?? [];
+   184→   184→      arr.push(f);
+   185→   185→      m.set(f.parentId ?? null, arr);
+   186→   186→    }
+   187→   187→    for (const arr of m.values()) arr.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+   188→   188→    return m;
+   189→   189→  }, [folders]);
+   190→   190→
+   191→   191→  const notesByFolder = useMemo(() => {
+   192→   192→    const m = new Map<string | null, Note[]>();
+   193→   193→    for (const n of liveNotes) {
+   194→   194→      const arr = m.get(n.folderId ?? null) ?? [];
+   195→   195→      arr.push(n);
+   196→   196→      m.set(n.folderId ?? null, arr);
+   197→   197→    }
+   198→   198→    for (const arr of m.values()) arr.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+   199→   199→    return m;
+   200→   200→  }, [liveNotes]);
+   201→   201→
+   202→   202→  /* ---------- действия ---------- */
+   203→   203→  const commitCreateFolder = async () => {
+   204→   204→    const name = newFolderName.trim();
+   205→   205→    const parentId = addingFolderIn === "root-folder" ? null : addingFolderIn;
+   206→   206→    setAddingFolderIn(null);
+   207→   207→    setNewFolderName("");
+   208→   208→    if (!name) return;
+   209→   209→    try {
+   210→   210→      const created = await createFolder(name, parentId);
+   211→   211→      if (created && parentId) expandParents(parentId);
+   212→   212→      if (created && !parentId) {
+   213→   213→        const next = new Set(expanded);
+   214→   214→        next.add(created.id);
+   215→   215→        persistExpanded(next);
+   216→   216→      }
+   217→   217→      toast.success(`Папка «${name}» создана`);
+   218→   218→    } catch (e) {
+   219→   219→      toast.error(e instanceof Error ? e.message : "Не удалось создать папку");
+   220→   220→    }
+   221→   221→  };
+   222→   222→
+   223→   223→  const commitRename = async () => {
+   224→   224→    const target = editing;
+   225→   225→    setEditing(null);
+   226→   226→    const name = editValue.trim();
+   227→   227→    if (!target || !name) return;
+   228→   228→    if (target.kind === "folder") {
+   229→   229→      await renameFolder(target.id, name);
+   230→   230→    } else {
+   231→   231→      const note = notes.find((n) => n.id === target.id);
+   232→   232→      if (!note) return;
+   233→   233→      updateLocalNote(target.id, { title: name });
+   234→   234→      await persistNote(target.id, { title: name });
+   235→   235→    }
+   236→   236→  };
+   237→   237→
+   238→   238→  const startRename = (kind: "note" | "folder", id: string, current: string) => {
+   239→   239→    setEditing({ kind, id });
+   240→   240→    setEditValue(current);
+   241→   241→    setCtx(null);
+   242→   242→  };
+   243→   243→
+   244→   244→  const askDeleteNote = (n: Note) => {
+   245→   245→    setCtx(null);
+   246→   246→    if (confirmDelete) {
+   247→   247→      if (window.confirm(`«${n.title}» уедет в корзину. Вернуть можно там же.`)) {
+   248→   248→        void trashById(n.id);
+   249→   249→      }
+   250→   250→      return;
+   251→   251→    }
+   252→   252→    void trashById(n.id);
+   253→   253→  };
+   254→   254→
+   255→   255→  const trashById = async (id: string) => {
+   256→   256→    const { trashNote } = useNotebook.getState();
+   257→   257→    await trashNote(id);
+   258→   258→    toast.success("Заметка в корзине");
+   259→   259→  };
+   260→   260→
+   261→   261→  const askDeleteFolder = (f: Folder) => {
+   262→   262→    setCtx(null);
+   263→   263→    if (window.confirm(`Папку «${f.name}» удалить? Вложенные папки удалятся вместе с ней, заметки останутся.`)) {
+   264→   264→      void deleteFolder(f.id);
+   265→   265→    }
+   266→   266→  };
+   267→   267→
+   268→   268→  /* ---------- строки дерева ---------- */
+   269→   269→  const folderRow = (f: Folder, depth: number): React.ReactNode => {
+   270→   270→    const isOpen = expanded.has(f.id);
+   271→   271→    const childFolders = foldersByParent.get(f.id) ?? [];
+   272→   272→    const childNotes = notesByFolder.get(f.id) ?? [];
+   273→   273→    const hasChildren = childFolders.length > 0 || childNotes.length > 0;
+   274→   274→    const isEditing = editing?.kind === "folder" && editing.id === f.id;
+   275→   275→    const isAddingHere = addingFolderIn === f.id;
+   276→   276→
+   277→   277→    return (
+   278→   278→      <div key={f.id}>
+   279→   279→        <div
+   280→   280→          className={cn("nb-row nb-row-folder", isEditing && "is-editing")}
+   281→   281→          style={{ paddingLeft: 8 + depth * 16 }}
+   282→   282→          onClick={() => toggleFolder(f.id)}
+   283→   283→          onKeyDown={(e) => {
+   284→   284→            if (e.key === "Enter") toggleFolder(f.id);
+   285→   285→          }}
+   286→   286→          onContextMenu={(e) => openCtx(e, "folder", f.id)}
+   287→   287→          role="button"
+   288→   288→          tabIndex={0}
+   289→   289→          aria-expanded={isOpen}
+   290→   290→          aria-label={`Папка ${f.name}`}
+   291→   291→        >
+   292→   292→          <span className={cn("nb-row-chevron", isOpen && "is-open")} aria-hidden="true">
+   293→   293→            <ChevronRight className="h-3.5 w-3.5" />
+   294→   294→          </span>
+   295→   295→          <span className="nb-row-ico nb-row-ico-folder" aria-hidden="true">
+   296→   296→            {isOpen ? <FolderOpen className="h-4 w-4" /> : <FolderIcon className="h-4 w-4" />}
+   297→   297→          </span>
+   298→   298→          {isEditing ? (
+   299→   299→            <input
+   300→   300→              autoFocus
+   301→   301→              className="nb-row-rename"
+   302→   302→              value={editValue}
+   303→   303→              onChange={(e) => setEditValue(e.target.value)}
+   304→   304→              onClick={(e) => e.stopPropagation()}
+   305→   305→              onKeyDown={(e) => {
+   306→   306→                if (e.key === "Enter") void commitRename();
+   307→   307→                if (e.key === "Escape") setEditing(null);
+   308→   308→              }}
+   309→   309→              onBlur={() => void commitRename()}
+   310→   310→              aria-label="Новое имя папки"
+   311→   311→            />
+   312→   312→          ) : (
+   313→   313→            <span className="nb-row-title">{f.name}</span>
+   314→   314→          )}
+   315→   315→        </div>
+   316→   316→
+   317→   317→        {/* Дети папки — заметки и вложенные папки */}
+   318→   318→        {isOpen && (
+   319→   319→          <div className="nb-branch">
+   320→   320→            {isAddingHere && (
+   321→   321→              <div className="nb-row nb-row-new" style={{ paddingLeft: 8 + (depth + 1) * 16 }}>
+   322→   322→                <FolderIcon className="nb-row-ico h-4 w-4 text-[#d99a2b]" aria-hidden="true" />
+   323→   323→                <input
+   324→   324→                  autoFocus
+   325→   325→                  className="nb-row-rename"
+   326→   326→                  value={newFolderName}
+   327→   327→                  onChange={(e) => setNewFolderName(e.target.value)}
+   328→   328→                  onKeyDown={(e) => {
+   329→   329→                    if (e.key === "Enter") void commitCreateFolder();
+   330→   330→                    if (e.key === "Escape") {
+   331→   331→                      setAddingFolderIn(null);
+   332→   332→                      setNewFolderName("");
+   333→   333→                    }
+   334→   334→                  }}
+   335→   335→                  onBlur={() => void commitCreateFolder()}
+   336→   336→                  placeholder="Имя вложенной папки"
+   337→   337→                  aria-label="Имя вложенной папки"
+   338→   338→                />
+   339→   339→              </div>
+   340→   340→            )}
+   341→   341→            {childFolders.map((cf) => folderRow(cf, depth + 1))}
+   342→   342→            {childNotes.map((n) => noteRow(n, depth + 1))}
+   343→   343→            {!hasChildren && !isAddingHere && (
+   344→   344→              <p className="nb-branch-empty" style={{ paddingLeft: 8 + (depth + 1) * 16 }}>
+   345→   345→                пусто — правый клик добавит заметку или папку
+   346→   346→              </p>
+   347→   347→            )}
+   348→   348→          </div>
+   349→   349→        )}
+   350→   350→      </div>
+   351→   351→    );
+   352→   352→  };
+   353→   353→
+   354→   354→  const noteRow = (n: Note, depth: number): React.ReactNode => {
+   355→   355→    const isEditing = editing?.kind === "note" && editing.id === n.id;
+   356→   356→    return (
+   357→   357→      <div
+   358→   358→        key={n.id}
+   359→   359→        className={cn("nb-row nb-row-note", activeNoteId === n.id && "is-active", isEditing && "is-editing")}
+   360→   360→        style={{ paddingLeft: 8 + depth * 16 }}
+   361→   361→        onClick={() => {
+   362→   362→          expandParents(n.folderId);
+   363→   363→          openNote(n.id);
+   364→   364→        }}
+   365→   365→        onKeyDown={(e) => {
+   366→   366→          if (e.key === "Enter") {
+   367→   367→            expandParents(n.folderId);
+   368→   368→            openNote(n.id);
+   369→   369→          }
+   370→   370→        }}
+   371→   371→        onContextMenu={(e) => openCtx(e, "note", n.id)}
+   372→   372→        role="button"
+   373→   373→        tabIndex={0}
+   374→   374→        aria-label={`Открыть заметку ${n.title}`}
+   375→   375→      >
+   376→   376→        <span className="nb-row-ico nb-row-ico-note" aria-hidden="true">
+   377→   377→          <FileText className="h-4 w-4" />
+   378→   378→        </span>
+   379→   379→        {isEditing ? (
+   380→   380→          <input
+   381→   381→            autoFocus
+   382→   382→            className="nb-row-rename"
+   383→   383→            value={editValue}
+   384→   384→            onChange={(e) => setEditValue(e.target.value)}
+   385→   385→            onClick={(e) => e.stopPropagation()}
+   386→   386→            onKeyDown={(e) => {
+   387→   387→              if (e.key === "Enter") void commitRename();
+   388→   388→              if (e.key === "Escape") setEditing(null);
+   389→   389→            }}
+   390→   390→            onBlur={() => void commitRename()}
+   391→   391→            aria-label="Новое название заметки"
+   392→   392→          />
+   393→   393→        ) : (
+   394→   394→          <span className="nb-row-title">{n.title}</span>
+   395→   395→        )}
+   396→   396→        <button
+   397→   397→          type="button"
+   398→   398→          className={cn("nb-row-star", n.starred && "is-on")}
+   399→   399→          onClick={(e) => {
+   400→   400→            e.stopPropagation();
+   401→   401→            toggleStar(n.id);
+   402→   402→          }}
+   403→   403→          aria-label={n.starred ? "Убрать из избранного" : "В избранное"}
+   404→   404→          title={n.starred ? "Убрать из избранного" : "В избранное"}
+   405→   405→        >
+   406→   406→          <Star className={cn("h-3.5 w-3.5", n.starred && "fill-current")} />
+   407→   407→        </button>
+   408→   408→      </div>
+   409→   409→    );
+   410→   410→  };
+   411→   411→
+   412→   412→  const rootFolders = foldersByParent.get(null) ?? [];
+   413→   413→  const rootNotes = notesByFolder.get(null) ?? [];
+   414→   414→
+   415→   415→  const ctxNote = ctx?.kind === "note" ? notes.find((n) => n.id === ctx.id) : null;
+   416→   416→  const ctxFolder = ctx?.kind === "folder" ? folders.find((f) => f.id === ctx.id) : null;
+   417→   417→
+   418→   418→  return (
+   419→   419→    <aside className="nb-sidebar" aria-label="Структура заметок">
+   420→   420→      {/* Поиск */}
+   421→   421→      <div className="nb-search">
+   422→   422→        <Search className="h-4 w-4 opacity-50" />
+   423→   423→        <input
+   424→   424→          type="search"
+   425→   425→          value={search}
+   426→   426→          onChange={(e) => setSearch(e.target.value)}
+   427→   427→          placeholder="Поиск по заметкам…"
+   428→   428→          aria-label="Поиск по заметкам"
+   429→   429→        />
+   430→   430→        {search && (
+   431→   431→          <button type="button" onClick={() => setSearch("")} aria-label="Очистить поиск">
+   432→   432→            <X className="h-3.5 w-3.5" />
+   433→   433→          </button>
+   434→   434→        )}
+   435→   435→      </div>
+   436→   436→
+   437→   437→      {/* Создание: две понятные кнопки — заметка и папка */}
+   438→   438→      <div className="grid grid-cols-2 gap-2 px-3 pt-3">
+   439→   439→        <button
+   440→   440→          type="button"
+   441→   441→          className="nb-primary-btn"
+   442→   442→          onClick={() => createNote(null)}
+   443→   443→          aria-label="Создать заметку"
+   444→   444→        >
+   445→   445→          <Plus className="h-4 w-4" /> Заметка
+   446→   446→        </button>
+   447→   447→        <button
+   448→   448→          type="button"
+   449→   449→          className="nb-ghost-btn"
+   450→   450→          onClick={() => {
+   451→   451→            setAddingFolderIn("root-folder");
+   452→   452→            setNewFolderName("");
+   453→   453→          }}
+   454→   454→          aria-label="Создать папку"
+   455→   455→        >
+   456→   456→          <FolderPlus className="h-4 w-4" /> Папка
+   457→   457→        </button>
+   458→   458→      </div>
+   459→   459→
+   460→   460→      {/* Единая область структуры */}
+   461→   461→      <div className="nb-scroll nb-tree mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+   462→   462→        {/* Избранное — сворачиваемый раздел со звёздами */}
+   463→   463→        {favorites.length > 0 && (
+   464→   464→          <section className="nb-tree-section">
+   465→   465→            <button
+   466→   466→              type="button"
+   467→   467→              className="nb-tree-head"
+   468→   468→              onClick={() => setFavOpen((v) => !v)}
+   469→   469→              aria-expanded={favOpen}
+   470→   470→            >
+   471→   471→              <span className={cn("nb-row-chevron", favOpen && "is-open")} aria-hidden="true">
+   472→   472→                <ChevronRight className="h-3.5 w-3.5" />
+   473→   473→              </span>
+   474→   474→              <Star className="h-4 w-4 text-[#db3996] fill-current" aria-hidden="true" />
+   475→   475→              <span className="nb-tree-head-title">Избранное</span>
+   476→   476→              <span className="nb-tree-head-count">{favorites.length}</span>
+   477→   477→            </button>
+   478→   478→            {favOpen && <div className="nb-branch">{favorites.map((n) => noteRow(n, 0))}</div>}
+   479→   479→          </section>
+   480→   480→        )}
+   481→   481→
+   482→   482→        {/* Дерево файлов: папки и заметки с обычной вложенностью */}
+   483→   483→        <section className="nb-tree-section">
+   484→   484→          <p className="nb-tree-head nb-tree-head-static">
+   485→   485→            <FolderIcon className="h-4 w-4 text-[#d99a2b]" aria-hidden="true" />
+   486→   486→            <span className="nb-tree-head-title">Все файлы</span>
+   487→   487→          </p>
+   488→   488→
+   489→   489→          {addingFolderIn === "root-folder" && (
+   490→   490→            <div className="nb-row nb-row-new" style={{ paddingLeft: 8 }}>
+   491→   491→              <FolderIcon className="nb-row-ico h-4 w-4 text-[#d99a2b]" aria-hidden="true" />
+   492→   492→              <input
+   493→   493→                autoFocus
+   494→   494→                className="nb-row-rename"
+   495→   495→                value={newFolderName}
+   496→   496→                onChange={(e) => setNewFolderName(e.target.value)}
+   497→   497→                onKeyDown={(e) => {
+   498→   498→                  if (e.key === "Enter") void commitCreateFolder();
+   499→   499→                  if (e.key === "Escape") {
+   500→   500→                    setAddingFolderIn(null);
+   501→   501→                    setNewFolderName("");
+   502→   502→                  }
+   503→   503→                }}
+   504→   504→                onBlur={() => void commitCreateFolder()}
+   505→   505→                placeholder="Имя папки"
+   506→   506→                aria-label="Имя новой папки"
+   507→   507→              />
+   508→   508→            </div>
+   509→   509→          )}
+   510→   510→
+   511→   511→          {filtering ? (
+   512→   512→            /* При поиске или фильтре по тегу дерево уступает место результатам */
+   513→   513→            <div>
+   514→   514→              {matchedNotes.length === 0 && (
+   515→   515→                <p className="nb-empty">Ничего не нашлось — попробуй другой запрос.</p>
+   516→   516→              )}
+   517→   517→              {matchedNotes.map((n) => noteRow(n, 0))}
+   518→   518→            </div>
+   519→   519→          ) : (
+   520→   520→            <div>
+   521→   521→              {rootFolders.map((f) => folderRow(f, 0))}
+   522→   522→              {rootNotes.map((n) => noteRow(n, 0))}
+   523→   523→              {rootFolders.length === 0 && rootNotes.length === 0 && addingFolderIn !== "root-folder" && (
+   524→   524→                <p className="nb-empty">
+   525→   525→                  Пока пусто. Нажми «Заметка» или «Папка» — и здесь появится первое имя.
+   526→   526→                </p>
+   527→   527→              )}
+   528→   528→            </div>
+   529→   529→          )}
+   530→   530→        </section>
+   531→   531→
+   532→   532→        {/* Теги */}
+   533→   533→        {showTags && tags.length > 0 && (
+   534→   534→          <section className="nb-tree-section">
+   535→   535→            <p className="nb-tree-head nb-tree-head-static">
+   536→   536→              <span className="nb-tree-head-title">Теги</span>
+   537→   537→            </p>
+   538→   538→            <div className="flex flex-wrap gap-1.5 px-1.5 pt-1">
+   539→   539→              {tags.slice(0, 24).map((t) => (
+   540→   540→                <button
+   541→   541→                  key={t.tag}
+   542→   542→                  type="button"
+   543→   543→                  className={cn("nb-tag", tagFilter === t.tag && "is-active")}
+   544→   544→                  onClick={() => setTagFilter(tagFilter === t.tag ? null : t.tag)}
+   545→   545→                  aria-label={`Фильтр по тегу ${t.tag}`}
+   546→   546→                >
+   547→   547→                  #{t.tag}
+   548→   548→                  <span>{t.count}</span>
+   549→   549→                </button>
+   550→   550→              ))}
+   551→   551→            </div>
+   552→   552→          </section>
+   553→   553→        )}
+   554→   554→
+   555→   555→        {/* Вложения */}
+   556→   556→        {attachments.length > 0 && (
+   557→   557→          <section className="nb-tree-section">
+   558→   558→            <p className="nb-tree-head nb-tree-head-static">
+   559→   559→              <Paperclip className="h-4 w-4" aria-hidden="true" />
+   560→   560→              <span className="nb-tree-head-title">Вложения</span>
+   561→   561→              <span className="nb-tree-head-count">{attachments.length}</span>
+   562→   562→            </p>
+   563→   563→            <div className="nb-branch">
+   564→   564→              {attachments.slice(0, 12).map((a) => (
+   565→   565→                <button
+   566→   566→                  key={a.id}
+   567→   567→                  type="button"
+   568→   568→                  className="nb-row nb-row-note w-full"
+   569→   569→                  onClick={() => openAttachment(a.id)}
+   570→   570→                  aria-label={`Открыть вложение ${a.name}`}
+   571→   571→                >
+   572→   572→                  <span className="nb-row-ico nb-row-ico-note" aria-hidden="true">
+   573→   573→                    <Paperclip className="h-4 w-4" />
+   574→   574→                  </span>
+   575→   575→                  <span className="nb-row-title">{a.name}</span>
+   576→   576→                  <span className="nb-tree-head-count">{Math.max(1, Math.round(a.size / 1024))} КБ</span>
+   577→   577→                </button>
+   578→   578→              ))}
+   579→   579→            </div>
+   580→   580→          </section>
+   581→   581→        )}
+   582→   582→
+   583→   583→        {/* Корзина */}
+   584→   584→        <section className="nb-tree-section">
+   585→   585→          <button
+   586→   586→            type="button"
+   587→   587→            className="nb-tree-head w-full"
+   588→   588→            onClick={() => setTrashOpen((v) => !v)}
+   589→   589→            aria-expanded={trashOpen}
+   590→   590→          >
+   591→   591→            <span className={cn("nb-row-chevron", trashOpen && "is-open")} aria-hidden="true">
+   592→   592→              <ChevronRight className="h-3.5 w-3.5" />
+   593→   593→            </span>
+   594→   594→            <Trash2 className="h-4 w-4" aria-hidden="true" />
+   595→   595→            <span className="nb-tree-head-title">Корзина</span>
+   596→   596→            <span className="nb-tree-head-count">{trashed.length}</span>
+   597→   597→          </button>
+   598→   598→          {trashOpen && (
+   599→   599→            <div className="nb-branch">
+   600→   600→              {trashed.length === 0 && <p className="nb-empty">Корзина чиста.</p>}
+   601→   601→              {trashed.map((n) => (
+   602→   602→                <div key={n.id} className="nb-row nb-row-note">
+   603→   603→                  <span className="nb-row-ico nb-row-ico-note" aria-hidden="true">
+   604→   604→                    <FileText className="h-4 w-4" />
+   605→   605→                  </span>
+   606→   606→                  <span className="nb-row-title">{n.title}</span>
+   607→   607→                  <span className="nb-row-star">
+   608→   608→                    <button
+   609→   609→                      type="button"
+   610→   610→                      className="nb-row-star"
+   611→   611→                      onClick={() => restoreNote(n.id)}
+   612→   612→                      aria-label="Вернуть заметку"
+   613→   613→                      title="Вернуть"
+   614→   614→                    >
+   615→   615→                      <Undo2 className="h-3.5 w-3.5" />
+   616→   616→                    </button>
+   617→   617→                    <button
+   618→   618→                      type="button"
+   619→   619→                      className="nb-row-star is-danger"
+   620→   620→                      onClick={() => {
+   621→   621→                        if (!confirmDelete) {
+   622→   622→                          deleteNoteForever(n.id);
+   623→   623→                          return;
+   624→   624→                        }
+   625→   625→                        if (window.confirm(`«${n.title}» удалится навсегда. Точно?`)) deleteNoteForever(n.id);
+   626→   626→                      }}
+   627→   627→                      aria-label="Удалить навсегда"
+   628→   628→                      title="Удалить навсегда"
+   629→   629→                    >
+   630→   630→                      <Trash2 className="h-3.5 w-3.5" />
+   631→   631→                    </button>
+   632→   632→                  </span>
+   633→   633→                </div>
+   634→   634→              ))}
+   635→   635→            </div>
+   636→   636→          )}
+   637→   637→        </section>
+   638→   638→      </div>
+   639→   639→
+   640→   640→      {/* Карточка пользователя: настройки и выход — на видном месте */}
+   641→   641→      <div className="nb-user">
+   642→   642→        <span
+   643→   643→          className="user-chip-avatar"
+   644→   644→          style={{ backgroundColor: user ? avatarColor(user.email) : "#0593c6" }}
+   645→   645→          aria-hidden="true"
+   646→   646→        >
+   647→   647→          {user ? (user.name ?? user.email)[0].toUpperCase() : "M"}
+   648→   648→        </span>
+   649→   649→        <div className="min-w-0 flex-1">
+   650→   650→          <span className="block truncate text-[13px] font-medium">{user?.name ?? "Без имени"}</span>
+   651→   651→          <span className="block truncate text-[11px] text-[color:var(--nb-faint)]">{user?.email}</span>
+   652→   652→        </div>
+   653→   653→        <button
+   654→   654→          type="button"
+   655→   655→          className="nb-item-act"
+   656→   656→          onClick={() => setSettingsOpen(true)}
+   657→   657→          aria-label="Настройки блокнота"
+   658→   658→          title="Настройки"
+   659→   659→        >
+   660→   660→          <Settings className="h-4 w-4" />
+   661→   661→        </button>
+   662→   662→        <button
+   663→   663→          type="button"
+   664→   664→          className="nb-item-act"
+   665→   665→          onClick={() => {
+   666→   666→            onLogout();
+   667→   667→            setSidebar(false);
+   668→   668→          }}
+   669→   669→          aria-label="Выйти из аккаунта"
+   670→   670→          title="Выйти"
+   671→   671→        >
+   672→   672→          <LogOut className="h-4 w-4" />
+   673→   673→        </button>
+   674→   674→      </div>
+   675→   675→
+   676→   676→      {/* Контекстное меню правого клика: минимальные иконки, только нужные действия */}
+   677→   677→      {ctx && (ctxNote || ctxFolder) && (
+   678→   678→        <div
+   679→   679→          ref={ctxRef}
+   680→   680→          className="nb-ctx"
+   681→   681→          role="menu"
+   682→   682→          aria-label="Действия с файлом"
+   683→   683→          style={{
+   684→   684→            left: Math.min(ctx.x, (typeof window !== "undefined" ? window.innerWidth : 1200) - 232),
+   685→   685→            top: Math.min(ctx.y, (typeof window !== "undefined" ? window.innerHeight : 800) - 190),
+   686→   686→          }}
+   687→   687→        >
+   688→   688→          {ctxNote && (
+   689→   689→            <>
+   690→   690→              <button
+   691→   691→                type="button"
+   692→   692→                className="nb-ctx-item"
+   693→   693→                onClick={() => {
+   694→   694→                  void duplicateNote(ctxNote.id).then((copy) => {
+   695→   695→                    if (copy) toast.success("Копия создана");
+   696→   696→                  });
+   697→   697→                  setCtx(null);
+   698→   698→                }}
+   699→   699→                role="menuitem"
+   700→   700→              >
+   701→   701→                <Copy className="h-3.5 w-3.5" /> Создать копию
+   702→   702→              </button>
+   703→   703→              <button
+   704→   704→                type="button"
+   705→   705→                className="nb-ctx-item"
+   706→   706→                onClick={() => {
+   707→   707→                  toggleStar(ctxNote.id);
+   708→   708→                  setCtx(null);
+   709→   709→                }}
+   710→   710→                role="menuitem"
+   711→   711→              >
+   712→   712→                <Star className={cn("h-3.5 w-3.5", ctxNote.starred && "fill-current")} />
+   713→   713→                {ctxNote.starred ? "Убрать из избранного" : "Добавить в избранное"}
+   714→   714→              </button>
+   715→   715→              <button
+   716→   716→                type="button"
+   717→   717→                className="nb-ctx-item"
+   718→   718→                onClick={() => startRename("note", ctxNote.id, ctxNote.title)}
+   719→   719→                role="menuitem"
+   720→   720→              >
+   721→   721→                <Pencil className="h-3.5 w-3.5" /> Переименовать
+   722→   722→              </button>
+   723→   723→              <button
+   724→   724→                type="button"
+   725→   725→                className="nb-ctx-item is-danger"
+   726→   726→                onClick={() => askDeleteNote(ctxNote)}
+   727→   727→                role="menuitem"
+   728→   728→              >
+   729→   729→                <Trash2 className="h-3.5 w-3.5" /> Удалить
+   730→   730→              </button>
+   731→   731→            </>
+   732→   732→          )}
+   733→   733→          {ctxFolder && (
+   734→   734→            <>
+   735→   735→              <button
+   736→   736→                type="button"
+   737→   737→                className="nb-ctx-item"
+   738→   738→                onClick={() => {
+   739→   739→                  setCtx(null);
+   740→   740→                  expandParents(ctxFolder.id);
+   741→   741→                  void createNote(ctxFolder.id);
+   742→   742→                }}
+   743→   743→                role="menuitem"
+   744→   744→              >
+   745→   745→                <FilePlus2 className="h-3.5 w-3.5" /> Новая заметка внутри
+   746→   746→              </button>
+   747→   747→              <button
+   748→   748→                type="button"
+   749→   749→                className="nb-ctx-item"
+   750→   750→                onClick={() => {
+   751→   751→                  setCtx(null);
+   752→   752→                  expandParents(ctxFolder.id);
+   753→   753→                  setAddingFolderIn(ctxFolder.id);
+   754→   754→                  setNewFolderName("");
+   755→   755→                }}
+   756→   756→                role="menuitem"
+   757→   757→              >
+   758→   758→                <FolderPlus className="h-3.5 w-3.5" /> Новая папка внутри
+   759→   759→              </button>
+   760→   760→              <button
+   761→   761→                type="button"
+   762→   762→                className="nb-ctx-item"
+   763→   763→                onClick={() => startRename("folder", ctxFolder.id, ctxFolder.name)}
+   764→   764→                role="menuitem"
+   765→   765→              >
+   766→   766→                <Pencil className="h-3.5 w-3.5" /> Переименовать
+   767→   767→              </button>
+   768→   768→              <button
+   769→   769→                type="button"
+   770→   770→                className="nb-ctx-item is-danger"
+   771→   771→                onClick={() => askDeleteFolder(ctxFolder)}
+   772→   772→                role="menuitem"
+   773→   773→              >
+   774→   774→                <Trash2 className="h-3.5 w-3.5" /> Удалить
+   775→   775→              </button>
+   776→   776→            </>
+   777→   777→          )}
+   778→   778→        </div>
+   779→   779→      )}
+   780→   780→    </aside>
+   781→   781→  );
+   782→   782→}
+   783→   783→

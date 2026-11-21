@@ -133,7 +133,11 @@ export default function NotebookApp({ user, onLogout }: Props) {
   };
 
   return (
-    <div ref={rootRef} className="nb-root relative flex h-[100dvh] flex-col">
+    <div
+      ref={rootRef}
+      className="nb-root relative flex h-[100dvh] flex-col"
+      data-lenis-prevent="true"
+    >
       <TabBar user={user} onGoSite={goSite} onLogout={handleLogout} />
 
       <div className="relative z-[1] flex min-h-0 flex-1">

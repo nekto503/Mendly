@@ -70,13 +70,12 @@ export default function SiteFooter({ onNav, onOpenAuth, user }: Props) {
             ))}
           </nav>
           <div className="flex flex-col gap-3 text-sm text-white/55 md:items-end">
-            <span className="font-mono text-xs uppercase tracking-[0.24em] text-white/45">hello@mindly.app</span>
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-white/45">mindly.app</span>
             <span>открой вкладку — и пиши</span>
           </div>
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45">
-          <span>© 2025 MINDLY</span>
-          <span className="font-mono uppercase tracking-[0.2em]">сделано в браузере — как и всё остальное</span>
+          <span>© 2026 MINDLY</span>
         </div>
       </div>
     </footer>

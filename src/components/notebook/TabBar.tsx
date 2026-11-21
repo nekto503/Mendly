@@ -45,9 +45,6 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <span className="nb-logo" aria-hidden="true">
-          <NotebookPen className="h-4 w-4" />
-        </span>
         <button
           type="button"
           className={cn("nb-rail-btn", !graphOpen && "is-active")}

@@ -152,14 +152,14 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
           </div>
         </div>
 
-        {/* Фотоколлаж из снимков пользователя: яркая неоновая карточка + полароид с розой.
+        {/* Фотоколлаж из снимков пользователя: розовая волна в герое + полароид с розой.
             Пропорции контейнеров совпадают с пропорциями снимков — кадры без обрезки */}
         <div ref={mediaRef} className="hero-media-wrap">
           <div className="hero-media relative w-full overflow-hidden rounded-[26px] border border-[color:rgba(var(--ink-rgb),0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)]">
-            <div className="relative aspect-[16/10] w-full">
+            <div className="relative aspect-[16/9] w-full">
               <Image
-                src="/photos/neon.jpg"
-                alt="Яркие неоновые стеклянные формы — сочные цвета сайта MINDLY"
+                src="/photos/pink-waves.jpg"
+                alt="Глянцевые розовые волны — мягкие складки света"
                 fill
                 priority
                 quality={90}
@@ -171,6 +171,10 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
               className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.42)] via-transparent to-transparent"
               aria-hidden="true"
             />
+            {/* Подпись, живущая на самой фотографии */}
+            <p className="absolute left-6 top-5 z-10 font-mono text-[11px] uppercase tracking-[0.26em] text-white/90">
+              мысли разные — блокнот один
+            </p>
             {/* Стеклянные чипы поверх фото */}
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2">
               {["синхронизация", "markdown", "вкладки", "pdf"].map((chip, i) => (
@@ -188,7 +192,7 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
               Mindly
             </span>
           </div>
-          {/* Полароид-вклейка: роза в бледном небе, живёт поверх угла большой карточки */}
+          {/* Полароид-вклейка: роза в бледном небе, живёт поверх угла розовой волны */}
           <div className="hero-polaroid">
             <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[14px]">
               <Image

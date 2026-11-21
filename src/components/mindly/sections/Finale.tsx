@@ -110,7 +110,7 @@ export default function Finale({ user, onNotebook, onRegister }: Props) {
         </div>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.26em] text-white/40">
           <TextEffect per="char" preset="fade" duration={0.35}>
-            почта · google · github — вход без установки приложений
+            почта · пароль — вход без установки приложений
           </TextEffect>
         </p>
       </div>
