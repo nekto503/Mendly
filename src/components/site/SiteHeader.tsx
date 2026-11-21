@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogOut, Menu, NotebookPen, ScrollText } from "lucide-react";
+import { Github, LogOut, Menu, NotebookPen, ScrollText } from "lucide-react";
 import { useTheme } from "next-themes";
 import { ScrollTrigger } from "@/lib/gsap";
 import ThemeToggle from "./ThemeToggle";
@@ -95,6 +95,17 @@ export default function SiteHeader({ view, onNav, user, onOpenAuth, onLogout }: 
         </nav>
 
         <div className="flex items-center gap-2.5">
+          {/* GitHub-репозиторий проекта: открывается в новой вкладке */}
+          <a
+            href="https://github.com/nekto503/Mindly"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-mini inline-flex items-center justify-center"
+            aria-label="Исходный код MINDLY на GitHub"
+            title="GitHub-репозиторий MINDLY"
+          >
+            <Github className="h-4 w-4" aria-hidden="true" />
+          </a>
           <ThemeToggle className="btn-mini" />
           {user ? (
             <DropdownMenu>
@@ -207,6 +218,16 @@ export default function SiteHeader({ view, onNav, user, onOpenAuth, onLogout }: 
                 >
                   {mounted && theme === "dark" ? "Светлая тема" : "Тёмная тема"}
                 </button>
+                <a
+                  href="https://github.com/nekto503/Mindly"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-mini inline-flex w-full items-center justify-center gap-2"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  GitHub-репозиторий
+                </a>
                 <button
                   type="button"
                   className="btn-mini btn-cta w-full"
