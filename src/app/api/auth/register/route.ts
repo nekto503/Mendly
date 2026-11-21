@@ -19,6 +19,12 @@ export async function POST(req: NextRequest) {
     if (!EMAIL_RE.test(email)) {
       return NextResponse.json({ ok: false, error: "Проверь адрес — похоже, опечатка" }, { status: 400 });
     }
+    if (name.length < 2) {
+      return NextResponse.json(
+        { ok: false, error: "Напиши, как к тебе обращаться — хотя бы два символа" },
+        { status: 400 }
+      );
+    }
     if (password.length < 6) {
       return NextResponse.json(
         { ok: false, error: "Пароль нужен длиннее — минимум 6 символов" },

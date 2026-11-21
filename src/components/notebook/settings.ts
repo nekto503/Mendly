@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS: NotebookSettings = {
   accent: "#db3996",
   glass: true,
   bgImage: "none",
-  defaultMode: "split",
+  defaultMode: "edit",
   editorFontSize: 13.5,
   editorLineHeight: 1.75,
   spellcheck: false,
@@ -74,7 +74,7 @@ function sanitize(raw: unknown): NotebookSettings {
     const n = typeof v === "number" ? v : parseFloat(String(v));
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
   };
-  const modes: EditorMode[] = ["edit", "split", "read"];
+  const modes: EditorMode[] = ["edit", "read"];
   return {
     // Без сохранённых настроек блокнот всегда открывается светлым — «бумага»
     theme: src.theme === "light" ? "light" : src.theme === "deep" ? "deep" : "light",

@@ -152,27 +152,25 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
           </div>
         </div>
 
-        {/* Фото-карточка: светящийся блокнот в ярком небе — первый кадр, который цепляет взгляд.
-            Кадр показывается целиком, без обрезки (object-contain на подложке цвета неба снимка) */}
+        {/* Фотоколлаж из снимков пользователя: яркая неоновая карточка + полароид с розой.
+            Пропорции контейнеров совпадают с пропорциями снимков — кадры без обрезки */}
         <div ref={mediaRef} className="hero-media-wrap">
-          <div className="hero-media relative h-60 w-full overflow-hidden rounded-[26px] border border-[color:rgba(var(--ink-rgb),0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)] sm:h-72 lg:h-[58vh]">
+          <div className="hero-media relative w-full overflow-hidden rounded-[26px] border border-[color:rgba(var(--ink-rgb),0.12)] shadow-[0_40px_90px_-40px_rgba(4,21,28,0.45)]">
+            <div className="relative aspect-[16/10] w-full">
+              <Image
+                src="/photos/neon.jpg"
+                alt="Яркие неоновые стеклянные формы — сочные цвета сайта MINDLY"
+                fill
+                priority
+                quality={90}
+                sizes="(max-width: 1023px) 100vw, 44vw"
+                className="object-cover"
+              />
+            </div>
             <div
-              className="absolute inset-0"
-              style={{ background: "linear-gradient(165deg, #4a8ac2 0%, #63a0d2 48%, #a9c6e0 100%)" }}
+              className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.42)] via-transparent to-transparent"
               aria-hidden="true"
             />
-            <div className="absolute inset-0 p-3 sm:p-4">
-              <div className="relative h-full w-full overflow-hidden rounded-[18px]">
-                <Image
-                  src="/images/hero-bright.png"
-                  alt="Светящийся раскрытый блокнот парит в ярком небе с розовыми облаками — визуальный образ MINDLY"
-                  fill
-                  priority
-                  sizes="(max-width: 1023px) 100vw, 44vw"
-                  className="object-contain"
-                />
-              </div>
-            </div>
             {/* Стеклянные чипы поверх фото */}
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2">
               {["синхронизация", "markdown", "вкладки", "pdf"].map((chip, i) => (
@@ -188,6 +186,22 @@ export default function Hero({ start, user, onNotebook, onFeatures }: Props) {
             <span className="hero-media-badge" aria-hidden="true">
               <i />
               Mindly
+            </span>
+          </div>
+          {/* Полароид-вклейка: роза в бледном небе, живёт поверх угла большой карточки */}
+          <div className="hero-polaroid">
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[14px]">
+              <Image
+                src="/photos/rose.jpg"
+                alt="Роза в бледном небе — снимок из фотоколлекции MINDLY"
+                fill
+                quality={90}
+                sizes="(max-width: 1023px) 34vw, 190px"
+                className="object-cover"
+              />
+            </div>
+            <span className="hero-polaroid-note" aria-hidden="true">
+              мысль №1
             </span>
           </div>
           <div className="hero-media-glow" aria-hidden="true" />

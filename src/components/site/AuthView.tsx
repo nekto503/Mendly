@@ -188,7 +188,7 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
         <div className="auth-side relative hidden md:block" aria-hidden="true">
           <div
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: "url(/images/wall.jpg)" }}
+            style={{ backgroundImage: "url(/photos/pink-wall.jpg)" }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.92)] via-[rgba(4,21,28,0.3)] to-[rgba(4,21,28,0.12)]" />
           <div className="absolute inset-x-0 bottom-0 p-8">
@@ -301,9 +301,11 @@ export default function AuthView({ tab, onTabChange, fromNotebook, onAuthed, onN
               <form className="mt-6 flex flex-col gap-4" onSubmit={submitEmail}>
                 {tab === "register" && (
                   <label className="auth-field">
-                    <span>имя</span>
+                    <span>как обращаться</span>
                     <input
                       type="text"
+                      required
+                      minLength={2}
                       className="auth-input"
                       placeholder="Как к тебе обращаться"
                       value={name}

@@ -27,7 +27,7 @@ import type {
   PublicUser,
 } from "./types";
 
-export const tabKey = (kind: OpenTab["kind"], id: string | null) => `${kind}:${id ?? "view"}`;
+export const tabKey = (kind: OpenTab["kind"], id: string) => `${kind}:${id}`;
 
 function upsertTab(tabs: OpenTab[], tab: OpenTab): OpenTab[] {
   const exists = tabs.find((t) => t.key === tab.key);
@@ -44,11 +44,12 @@ type NotebookState = {
   tabs: OpenTab[];
   activeKey: string | null;
 
+  // Раздел «Граф» — не вкладка, а отдельный экран поверх вкладок
+  graphOpen: boolean;
+
   mode: EditorMode;
   search: string;
   tagFilter: string | null;
-  trashMode: boolean;
-  paletteOpen: boolean;
   attachModalOpen: boolean;
   sidebarOpen: boolean; // мобильный сайдбар
   saving: boolean;
@@ -61,27 +62,26 @@ type NotebookState = {
 
   openNote: (id: string) => void;
   openAttachment: (id: string) => void;
-  openGraph: () => void;
   closeTab: (key: string) => void;
   setActive: (key: string) => void;
+  setGraph: (v: boolean) => void;
 
   setMode: (m: EditorMode) => void;
   setSearch: (s: string) => void;
   setTagFilter: (t: string | null) => void;
-  toggleTrashMode: (v?: boolean) => void;
-  setPalette: (v: boolean) => void;
   setAttachModal: (v: boolean) => void;
   setSidebar: (v: boolean) => void;
 
   updateLocalNote: (id: string, patch: Partial<Note>) => void;
   persistNote: (id: string, patch?: Partial<Note>) => Promise<void>;
   createNote: (folderId?: string | null) => Promise<Note | null>;
+  duplicateNote: (id: string) => Promise<Note | null>;
   toggleStar: (id: string) => Promise<void>;
   trashNote: (id: string) => Promise<void>;
   restoreNote: (id: string) => Promise<void>;
   deleteNoteForever: (id: string) => Promise<void>;
 
-  createFolder: (name: string) => Promise<void>;
+  createFolder: (name: string, parentId?: string | null) => Promise<Folder | null>;
   renameFolder: (id: string, name: string) => Promise<void>;
   deleteFolder: (id: string) => Promise<void>;
 
@@ -98,11 +98,10 @@ export const useNotebook = create<NotebookState>((set, get) => ({
   attachments: [],
   tabs: [],
   activeKey: null,
-  mode: "split",
+  graphOpen: false,
+  mode: "edit",
   search: "",
   tagFilter: null,
-  trashMode: false,
-  paletteOpen: false,
   attachModalOpen: false,
   sidebarOpen: false,
   saving: false,
@@ -125,7 +124,6 @@ export const useNotebook = create<NotebookState>((set, get) => ({
       const prev = get();
       // Если открытая заметка исчезла на сервере — закрываем её вкладку
       const alive = (t: OpenTab) => {
-        if (t.kind === "graph") return true;
         if (t.kind === "note") return notes.some((n) => n.id === t.id);
         return attachments.some((a) => a.id === t.id);
       };
@@ -151,13 +149,12 @@ export const useNotebook = create<NotebookState>((set, get) => ({
       attachments: [],
       tabs: [],
       activeKey: null,
-      paletteOpen: false,
+      graphOpen: false,
       attachModalOpen: false,
       sidebarOpen: false,
       saving: false,
       lastSynced: null,
       loading: false,
-      trashMode: false,
       tagFilter: null,
       search: "",
     });
@@ -167,7 +164,12 @@ export const useNotebook = create<NotebookState>((set, get) => ({
     const note = get().notes.find((n) => n.id === id);
     if (!note) return;
     const key = tabKey("note", id);
-    set({ tabs: upsertTab(get().tabs, { key, kind: "note", id, title: note.title }), activeKey: key, sidebarOpen: false });
+    set({
+      tabs: upsertTab(get().tabs, { key, kind: "note", id, title: note.title }),
+      activeKey: key,
+      graphOpen: false,
+      sidebarOpen: false,
+    });
   },
 
   openAttachment: (id) => {
@@ -177,13 +179,9 @@ export const useNotebook = create<NotebookState>((set, get) => ({
     set({
       tabs: upsertTab(get().tabs, { key, kind: "attachment", id, title: att.name }),
       activeKey: key,
+      graphOpen: false,
       sidebarOpen: false,
     });
-  },
-
-  openGraph: () => {
-    const key = tabKey("graph", null);
-    set({ tabs: upsertTab(get().tabs, { key, kind: "graph", id: null, title: "Граф связей" }), activeKey: key, sidebarOpen: false });
   },
 
   closeTab: (key) => {
@@ -193,13 +191,12 @@ export const useNotebook = create<NotebookState>((set, get) => ({
     set({ tabs, activeKey });
   },
 
-  setActive: (key) => set({ activeKey: key }),
+  setActive: (key) => set({ activeKey: key, graphOpen: false }),
+  setGraph: (graphOpen) => set({ graphOpen }),
 
   setMode: (mode) => set({ mode }),
   setSearch: (search) => set({ search }),
   setTagFilter: (tagFilter) => set({ tagFilter }),
-  toggleTrashMode: (v) => set({ trashMode: v ?? !get().trashMode }),
-  setPalette: (paletteOpen) => set({ paletteOpen }),
   setAttachModal: (attachModalOpen) => set({ attachModalOpen }),
   setSidebar: (sidebarOpen) => set({ sidebarOpen }),
 
@@ -244,6 +241,22 @@ export const useNotebook = create<NotebookState>((set, get) => ({
       set({ notes: [note, ...get().notes], lastSynced: Date.now() });
       get().openNote(note.id);
       return note;
+    } catch {
+      return null;
+    }
+  },
+
+  // Создать копию заметки: тот же текст и папка, звезда не переносится
+  duplicateNote: async (id) => {
+    const note = get().notes.find((n) => n.id === id);
+    if (!note) return null;
+    try {
+      const copy = await createNoteRequest(`${note.title} — копия`, note.folderId, {
+        content: note.content,
+      });
+      set({ notes: [copy, ...get().notes], lastSynced: Date.now() });
+      get().openNote(copy.id);
+      return copy;
     } catch {
       return null;
     }
@@ -301,10 +314,11 @@ export const useNotebook = create<NotebookState>((set, get) => ({
     }
   },
 
-  createFolder: async (name) => {
+  createFolder: async (name, parentId = null) => {
     try {
-      const folder = await createFolderRequest(name);
+      const folder = await createFolderRequest(name, parentId ?? null);
       set({ folders: [...get().folders, folder], lastSynced: Date.now() });
+      return folder;
     } catch (e) {
       throw e;
     }
@@ -320,14 +334,12 @@ export const useNotebook = create<NotebookState>((set, get) => ({
     }
   },
 
+  // Папка уходит вместе с вложенными папками — сервер возвращает истину,
+  // клиент просто забирает свежий список
   deleteFolder: async (id) => {
-    set({
-      folders: get().folders.filter((f) => f.id !== id),
-      notes: get().notes.map((n) => (n.folderId === id ? { ...n, folderId: null } : n)),
-    });
     try {
       await deleteFolderRequest(id);
-      set({ lastSynced: Date.now() });
+      await get().refresh();
     } catch {
       get().refresh();
     }

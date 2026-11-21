@@ -5,11 +5,7 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
-  Columns2,
-  Code,
   FileDown,
-  Heading1,
-  Heading2,
   Link2,
   List,
   ListOrdered,
@@ -18,11 +14,15 @@ import {
   Pencil,
   Minus,
   Quote,
+  SquarePen,
   Star,
   Trash2,
   Waypoints,
   Bold,
   Italic,
+  Code,
+  Heading1,
+  Heading2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { backlinksFor, extractLinks, pluralRu, useNotebook } from "./store";
@@ -53,7 +53,8 @@ function prefixLines(ta: HTMLTextAreaElement, prefix: string, numbered = false) 
 
 type Props = { note: Note };
 
-// Рабочая область заметки: заголовок, режимы, панель markdown, правка/чтение, бэклинки
+// Рабочая область заметки: заголовок, два отдельных режима — правка и чтение,
+// панель markdown, статичный (не мигающий) курсор-палочка в редакторе, бэклинки
 export default function NoteWorkarea({ note }: Props) {
   const mode = useNotebook((s) => s.mode);
   const setMode = useNotebook((s) => s.setMode);
@@ -76,6 +77,8 @@ export default function NoteWorkarea({ note }: Props) {
   const [buffer, setBuffer] = useState(note.content);
   const [title, setTitle] = useState(note.title);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const mirrorRef = useRef<HTMLDivElement>(null);
+  const caretRef = useRef<HTMLDivElement>(null);
   const saveTimer = useRef<number | null>(null);
 
   const scheduleSave = () => {
@@ -97,13 +100,68 @@ export default function NoteWorkarea({ note }: Props) {
     scheduleSave();
   };
 
+  /* ---------- статичный курсор: прозрачный родной + ровная палочка поверх ---------- */
+  // Позиция палочки считается в зеркальном слое с той же типографикой,
+  // поэтому палочка стоит ровно там, где реально встанет следующий символ
+  const syncCaret = () => {
+    const ta = taRef.current;
+    const mirror = mirrorRef.current;
+    const caret = caretRef.current;
+    if (!ta || !mirror || !caret) return;
+    const collapsed = ta.selectionStart === ta.selectionEnd;
+    if (document.activeElement !== ta || !collapsed) {
+      caret.style.opacity = "0";
+      return;
+    }
+    const text = ta.value.slice(0, ta.selectionStart);
+    const marker = document.createElement("span");
+    marker.textContent = "\u200b";
+    mirror.replaceChildren(document.createTextNode(text), marker);
+    const x = marker.offsetLeft - ta.scrollLeft;
+    const y = marker.offsetTop - ta.scrollTop;
+    const lh = parseFloat(window.getComputedStyle(ta).lineHeight) || 20;
+    caret.style.transform = `translate(${x}px, ${y}px)`;
+    caret.style.height = `${lh}px`;
+    caret.style.opacity = "1";
+  };
+
+  // Пересчёт при вводе, навигации клавишами, клике, скролле и смене размеров
+  useEffect(() => {
+    syncCaret();
+  }, [buffer, mode]);
+
+  useEffect(() => {
+    const ta = taRef.current;
+    if (!ta || mode !== "edit") return;
+    const onWinResize = () => syncCaret();
+    window.addEventListener("resize", onWinResize);
+    const ro = new ResizeObserver(() => syncCaret());
+    ro.observe(ta);
+    return () => {
+      window.removeEventListener("resize", onWinResize);
+      ro.disconnect();
+    };
+  }, [mode]);
+
+  const caretEventProps = {
+    onInput: syncCaret,
+    onSelect: syncCaret,
+    onClick: syncCaret,
+    onKeyUp: syncCaret,
+    onFocus: syncCaret,
+    onBlur: () => {
+      if (caretRef.current) caretRef.current.style.opacity = "0";
+    },
+    onScroll: syncCaret,
+  } as const;
+
   // Вставка из модалки вложений и других источников
   useEffect(() => {
     const onInsert = (e: Event) => {
       const text = (e as CustomEvent<string>).detail;
       const ta = taRef.current;
       if (!ta) {
-        // Редактор не в фокусе — вставим в конец и откроем режим правки
+        // Редактор не в фокусе — вставим в конец
         onBufferChange(buffer + (buffer.endsWith("\n") ? "" : "\n") + text);
         return;
       }
@@ -113,13 +171,14 @@ export default function NoteWorkarea({ note }: Props) {
       requestAnimationFrame(() => {
         ta.focus();
         ta.selectionStart = ta.selectionEnd = at + text.length;
+        syncCaret();
       });
     };
     window.addEventListener("mindly:editor-insert", onInsert);
     return () => window.removeEventListener("mindly:editor-insert", onInsert);
-  }, [buffer]);  
+  }, [buffer]);
 
-  // Экспорт в PDF по команде палитры
+  // Экспорт в PDF по команде
   useEffect(() => {
     const onExport = () => exportNotePdf({ ...note, content: buffer, title });
     window.addEventListener("mindly:export-active-note", onExport);
@@ -135,6 +194,7 @@ export default function NoteWorkarea({ note }: Props) {
       requestAnimationFrame(() => {
         ta.focus();
         ta.selectionStart = ta.selectionEnd = res.caret;
+        syncCaret();
       });
     };
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
@@ -158,6 +218,7 @@ export default function NoteWorkarea({ note }: Props) {
       onBufferChange(next);
       requestAnimationFrame(() => {
         ta.selectionStart = ta.selectionEnd = selectionStart + 2;
+        syncCaret();
       });
     }
   };
@@ -165,12 +226,17 @@ export default function NoteWorkarea({ note }: Props) {
   // Тулбар: применяем вставку к textarea
   const tool = (kind: string) => {
     const ta = taRef.current;
-    if (!ta) return;
+    if (!ta) {
+      setMode("edit");
+      toast.info("Переключись в правку — и панели заработают");
+      return;
+    }
     const apply = (res: { next: string; caret: number }) => {
       onBufferChange(res.next);
       requestAnimationFrame(() => {
         ta.focus();
         ta.selectionStart = ta.selectionEnd = res.caret;
+        syncCaret();
       });
     };
     switch (kind) {
@@ -261,8 +327,7 @@ export default function NoteWorkarea({ note }: Props) {
   ];
 
   const MODES = [
-    { k: "edit", icon: Pencil, label: "Правка" },
-    { k: "split", icon: Columns2, label: "Правка и чтение" },
+    { k: "edit", icon: SquarePen, label: "Правка" },
     { k: "read", icon: BookOpen, label: "Чтение" },
   ] as const;
 
@@ -325,7 +390,7 @@ export default function NoteWorkarea({ note }: Props) {
           </div>
         </div>
 
-        {/* Переключатель режимов */}
+        {/* Режимы: правка и чтение — два отдельных режима */}
         <div className="nb-mode" role="tablist" aria-label="Режим редактора">
           {MODES.map((m) => (
             <button
@@ -337,13 +402,18 @@ export default function NoteWorkarea({ note }: Props) {
               onClick={() => setMode(m.k)}
             >
               <m.icon className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{m.label}</span>
+              <span>{m.label}</span>
             </button>
           ))}
+          {showWordCount && (
+            <span className="ml-auto pr-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[color:var(--nb-faint)]">
+              {stats.words} {pluralRu(stats.words, "слово", "слова", "слов")}
+            </span>
+          )}
         </div>
 
-        {/* Тулбар markdown */}
-        {mode !== "read" && (
+        {/* Тулбар markdown — только в правке */}
+        {mode === "edit" && (
           <div className="nb-toolbar" role="toolbar" aria-label="Форматирование markdown">
             {TOOLS.map((t) => (
               <button
@@ -357,38 +427,36 @@ export default function NoteWorkarea({ note }: Props) {
                 <t.icon className="h-3.5 w-3.5" />
               </button>
             ))}
-            {showWordCount && (
-              <span className="ml-auto pr-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[color:var(--nb-faint)]">
-                {stats.words} {pluralRu(stats.words, "слово", "слова", "слов")}
-              </span>
-            )}
           </div>
         )}
 
-        {/* Тело: правка / сплит / чтение */}
-        <div className={cn("nb-workarea", mode === "split" && "is-split")}>
-          {mode !== "read" && (
+        {/* Тело: правка или чтение */}
+        {mode === "edit" ? (
+          <div className="nb-editor-wrap">
             <textarea
               ref={taRef}
-              className="nb-editor"
+              className="nb-editor nb-editor-solid-caret"
               value={buffer}
               onChange={(e) => onBufferChange(e.target.value)}
               onKeyDown={onKeyDown}
               spellCheck={spellcheck}
               placeholder={"Пиши… markdown поддерживается:\n# заголовок\n- список\n**жирный**, *курсив*\n[[ссылка на заметку]]\n#тег"}
               aria-label="Текст заметки в markdown"
+              {...caretEventProps}
             />
-          )}
-          {mode !== "edit" && (
-            <div className="nb-preview nb-scroll">
-              {buffer.trim() ? (
-                <MarkdownPreview note={{ ...note, content: buffer }} />
-              ) : (
-                <p className="nb-empty">Слева пусто — напиши первую строку, и она появится здесь.</p>
-              )}
-            </div>
-          )}
-        </div>
+            {/* Зеркало с той же типографикой — по нему стоит палочка */}
+            <div ref={mirrorRef} className="nb-caret-mirror" aria-hidden="true" />
+            <div ref={caretRef} className="nb-caret" aria-hidden="true" />
+          </div>
+        ) : (
+          <div className="nb-preview nb-scroll">
+            {buffer.trim() ? (
+              <MarkdownPreview note={{ ...note, content: buffer }} />
+            ) : (
+              <p className="nb-empty">Заметка пока пустая — переключись в правку и напиши первую строку.</p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Правая панель: свойства и связи — на широких экранах */}

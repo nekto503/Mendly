@@ -115,10 +115,13 @@ export async function getAuthUser(req: NextRequest) {
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// Стартовый контент нового аккаунта: папка и три заметки-проводника
+// Стартовый контент нового аккаунта: две папки (одна внутри другой) и три заметки-проводника
 export async function seedStarterContent(userId: string) {
-  const folder = await db.folder.create({
+  const root = await db.folder.create({
     data: { name: "Личное", userId },
+  });
+  const inner = await db.folder.create({
+    data: { name: "Идеи и планы", userId, parentId: root.id },
   });
 
   const welcome = [
@@ -128,10 +131,12 @@ export async function seedStarterContent(userId: string) {
     "",
     "## Что попробовать прямо сейчас",
     "",
-    "- [ ] Открой заметку [[Идеи]] — это внутренняя ссылка",
-    "- [ ] Нажми Ctrl+K — командная палитра и поиск",
-    "- [ ] Посмотри граф связей: вкладка «Граф» сверху",
-    "- [ ] Экспортируй заметку в PDF — кнопка в панели редактора",
+    "- [ ] Создай папку или заметку кнопками сверху слева",
+    "- [ ] Кликни правой кнопкой по заметке — копия, избранное, переименование",
+    "- [ ] Сделай папку внутри папки — вложенность как в проводнике",
+    "- [ ] Напиши [[Идеи]] — внутренняя ссылка на другую заметку",
+    "- [ ] Загляни в граф связей — кнопка «Граф» сверху",
+    "- [ ] Экспортируй заметку в PDF — кнопка в шапке заметки",
     "",
     "## Шпаргалка по markdown",
     "",
@@ -173,13 +178,13 @@ export async function seedStarterContent(userId: string) {
         title: "Добро пожаловать в MINDLY",
         content: welcome,
         userId,
-        folderId: folder.id,
+        folderId: root.id,
         starred: true,
       },
-      { title: "Идеи", content: ideas, userId, folderId: folder.id },
-      { title: "Список дел", content: todo, userId, folderId: folder.id },
+      { title: "Идеи", content: ideas, userId, folderId: inner.id },
+      { title: "Список дел", content: todo, userId, folderId: inner.id },
     ],
   });
 
-  return folder;
+  return root;
 }

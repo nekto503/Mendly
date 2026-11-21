@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { FileDown, NotebookPen, RefreshCw, Waypoints } from "lucide-react";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { NotebookPen } from "lucide-react";
 import { TextEffect } from "@/components/core/text-effect";
 import { useNotebook } from "./store";
 import { bgImageUrl, useSettings } from "./settings";
@@ -11,7 +10,6 @@ import Sidebar from "./Sidebar";
 import NoteWorkarea from "./NoteWorkarea";
 import AttachmentView from "./AttachmentView";
 import GraphView from "./GraphView";
-import CommandPalette from "./CommandPalette";
 import AttachmentsModal from "./AttachmentsModal";
 import SettingsModal from "./SettingsModal";
 import type { PublicUser } from "./types";
@@ -19,8 +17,7 @@ import type { PublicUser } from "./types";
 // Пустая рабочая область: ни одной открытой вкладки
 function EmptyState() {
   const createNote = useNotebook((s) => s.createNote);
-  const setPalette = useNotebook((s) => s.setPalette);
-  const openGraph = useNotebook((s) => s.openGraph);
+  const setGraph = useNotebook((s) => s.setGraph);
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 px-8 text-center">
       <div className="nb-logo mx-auto opacity-70">
@@ -32,17 +29,14 @@ function EmptyState() {
         </TextEffect>
       </h2>
       <p className="max-w-[44ch] text-sm leading-relaxed" style={{ color: "var(--nb-muted)" }}>
-        Открой заметку в списке слева или создай новую. Командная палитра — Ctrl+K, граф связей —
-        вкладка сверху.
+        Открой заметку в дереве слева или создай новую кнопкой «Заметка». Правый клик по файлу —
+        копия, избранное, переименование. Граф связей — кнопка «Граф» сверху.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button type="button" className="btn btn-flame" onClick={() => createNote(null)}>
           Новая заметка
         </button>
-        <button type="button" className="btn btn-ghost-inv" onClick={() => setPalette(true)}>
-          Ctrl+K — палитра
-        </button>
-        <button type="button" className="btn btn-ghost-inv" onClick={() => openGraph()}>
+        <button type="button" className="btn btn-ghost-inv" onClick={() => setGraph(true)}>
           Граф связей
         </button>
       </div>
@@ -55,7 +49,8 @@ type Props = {
   onLogout: () => Promise<void> | void;
 };
 
-// Блокнот MINDLY: тёмный интерфейс, вкладки файлов, редактор markdown, граф и палитра.
+// Блокнот MINDLY: светлый дружелюбный интерфейс, дерево файлов, вкладки открытых
+// заметок, редактор markdown и граф связей отдельным разделом.
 // Без аккаунта сюда не попасть — AppShell перебрасывает на страницу входа.
 export default function NotebookApp({ user, onLogout }: Props) {
   const loading = useNotebook((s) => s.loading);
@@ -63,9 +58,7 @@ export default function NotebookApp({ user, onLogout }: Props) {
   const attachments = useNotebook((s) => s.attachments);
   const tabs = useNotebook((s) => s.tabs);
   const activeKey = useNotebook((s) => s.activeKey);
-  const sidebarOpen = useNotebook((s) => s.sidebarOpen);
-  const setSidebar = useNotebook((s) => s.setSidebar);
-  const setPalette = useNotebook((s) => s.setPalette);
+  const graphOpen = useNotebook((s) => s.graphOpen);
   const refresh = useNotebook((s) => s.refresh);
 
   const settings = useSettings((s) => s.settings);
@@ -124,18 +117,6 @@ export default function NotebookApp({ user, onLogout }: Props) {
     };
   }, [syncInterval, syncOnFocus, refresh]);
 
-  /* Ctrl+K — командная палитра */
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPalette(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [setPalette]);
-
   const activeTab = tabs.find((t) => t.key === activeKey) ?? null;
   const activeNote =
     activeTab?.kind === "note" && activeTab.id ? notes.find((n) => n.id === activeTab.id) : null;
@@ -156,23 +137,10 @@ export default function NotebookApp({ user, onLogout }: Props) {
       <TabBar user={user} onGoSite={goSite} onLogout={handleLogout} />
 
       <div className="relative z-[1] flex min-h-0 flex-1">
-        {/* Сайдбар: постоянный на десктопе */}
+        {/* Дерево файлов слева */}
         <Sidebar onLogout={handleLogout} />
 
-        {/* Сайдбар на мобильных — шторкой */}
-        <Sheet open={sidebarOpen} onOpenChange={setSidebar}>
-          <SheetContent
-            side="left"
-            className="border-[color:var(--nb-line)] bg-[color:var(--nb-bg)] p-0 text-[color:var(--nb-text)]"
-          >
-            <SheetTitle className="sr-only">Список заметок</SheetTitle>
-            <div className="nb-sheet-sidebar h-full">
-              <Sidebar onLogout={handleLogout} />
-            </div>
-          </SheetContent>
-        </Sheet>
-
-        {/* Рабочая область */}
+        {/* Рабочая область: либо раздел графа, либо вкладки файлов */}
         <main className="min-w-0 flex-1">
           {loading ? (
             <div className="flex h-full items-center justify-center">
@@ -180,19 +148,18 @@ export default function NotebookApp({ user, onLogout }: Props) {
                 открываю блокнот…
               </span>
             </div>
+          ) : graphOpen ? (
+            <GraphView />
           ) : activeTab?.kind === "note" && activeNote && !activeNote.trashed ? (
             <NoteWorkarea key={activeNote.id} note={activeNote} />
           ) : activeTab?.kind === "attachment" && activeTab.id && attachments.some((a) => a.id === activeTab.id) ? (
             <AttachmentView id={activeTab.id} />
-          ) : activeTab?.kind === "graph" ? (
-            <GraphView />
           ) : (
             <EmptyState />
           )}
         </main>
       </div>
 
-      <CommandPalette />
       <AttachmentsModal />
       <SettingsModal />
     </div>

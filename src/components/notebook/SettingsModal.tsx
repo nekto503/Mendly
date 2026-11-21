@@ -35,12 +35,11 @@ const SECTIONS: { key: SectionKey; label: string; icon: typeof Palette }[] = [
 ];
 
 const HOTKEYS: { keys: string; label: string }[] = [
-  { keys: "Ctrl / Cmd + K", label: "Командная палитра" },
   { keys: "Ctrl / Cmd + B", label: "Жирный" },
   { keys: "Ctrl / Cmd + I", label: "Курсив" },
   { keys: "Ctrl / Cmd + S", label: "Сохранить заметку" },
   { keys: "Tab", label: "Отступ в редакторе" },
-  { keys: "Esc", label: "Закрыть палитру, панель или окно" },
+  { keys: "Esc", label: "Закрыть панель или окно" },
 ];
 
 // Строка настройки: название + описание слева, управление справа
@@ -240,13 +239,12 @@ export default function SettingsModal() {
             {/* ---------- Редактор ---------- */}
             {section === "editor" && (
               <section aria-label="Редактор">
-                <Row name="Режим по умолчанию" desc="Как открывать заметку: правка, правка и чтение или только чтение">
+                <Row name="Режим по умолчанию" desc="Как открывать заметку: сразу правка или спокойное чтение">
                   <Seg
                     label="Режим по умолчанию"
                     value={settings.defaultMode}
                     options={[
                       { value: "edit", label: "Правка" },
-                      { value: "split", label: "Сплит" },
                       { value: "read", label: "Чтение" },
                     ]}
                     onChange={(defaultMode) => update({ defaultMode })}

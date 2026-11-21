@@ -3,6 +3,7 @@
 // Граф связей: узлы — заметки, рёбра — [[вики-ссылки]]; детерминированная силовая раскладка
 
 import { useMemo, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { buildGraph, useNotebook } from "./store";
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
@@ -16,6 +17,7 @@ const labelFor = (title: string) => {
 export default function GraphView() {
   const notes = useNotebook((s) => s.notes);
   const openNote = useNotebook((s) => s.openNote);
+  const setGraph = useNotebook((s) => s.setGraph);
   const { nodes, links } = useMemo(() => buildGraph(notes), [notes]);
   const [hovered, setHovered] = useState<number | null>(null);
 
@@ -87,7 +89,7 @@ export default function GraphView() {
 
   return (
     <div className="flex h-full w-full flex-col">
-      {/* Шапка: заголовок слева, легенда справа */}
+      {/* Шапка: заголовок слева, легенда и возврат справа */}
       <header className="flex items-start justify-between gap-6 px-6 pt-5">
         <div>
           <h2 className="font-display text-[18px] font-semibold text-[color:var(--nb-text)]">Граф связей</h2>
@@ -96,12 +98,21 @@ export default function GraphView() {
           </p>
         </div>
         <div className="flex items-center gap-5 pt-1 text-[12px] text-[color:var(--nb-muted)]">
-          <span className="flex items-center gap-2">
+          <span className="hidden items-center gap-2 sm:flex">
             <span className="h-2 w-2 rounded-full bg-[#0593c6]" /> заметка
           </span>
-          <span className="flex items-center gap-2">
+          <span className="hidden items-center gap-2 sm:flex">
             <span className="h-2 w-2 rounded-full bg-[#db3996]" /> под связями
           </span>
+          <button
+            type="button"
+            className="nb-rail-btn"
+            onClick={() => setGraph(false)}
+            aria-label="Вернуться к дневнику"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>к дневнику</span>
+          </button>
         </div>
       </header>
 

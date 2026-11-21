@@ -8,7 +8,7 @@ import { gsap } from "@/lib/gsap";
 // фото показываются целиком, без обрезки, в максимальном качестве
 const FRAMES = [
   {
-    src: "/images/books.jpg",
+    src: "/photos/books.jpg",
     alt: "Рука держит стопку книг, сверху — бокал с водой на розовом фоне",
     caption: "вечер для заметок: книги, стакан и одна свободная рука",
     ratio: "aspect-[3/2]",
@@ -16,21 +16,21 @@ const FRAMES = [
     cls: "md:col-span-7",
   },
   {
-    src: "/images/wall.jpg",
+    src: "/photos/pink-wall.jpg",
     alt: "Розовая стена с единственным окном и зелёной шторой",
     caption: "одно окно среди однотипных стен — как вкладка среди однотипных окон",
-    ratio: "aspect-[3/4]",
+    ratio: "aspect-[200/252]",
     speeds: { x: 0, y: -2.2 },
     cls: "md:col-span-5 md:mt-24",
   },
 ];
 
-// ПАНОРАМА: цветное стекло во всю ширину, пропорция снимка 8:5 сохранена
+// ПАНОРАМА во всю ширину, пропорция снимка 16:9 сохранена
 const PANORAMA = {
-  src: "/images/glass.jpg",
-  alt: "Цветные стеклянные складки — розовые и белые волны",
+  src: "/photos/pink-waves.jpg",
+  alt: "Глянцевые розовые волны — мягкие складки света",
   caption: "мысли разные — блокнот один",
-  ratio: "aspect-[8/5]",
+  ratio: "aspect-[16/9]",
 };
 
 // МОМЕНТЫ — фотоколлаж на главной: кадры в естественных пропорциях,
@@ -115,6 +115,7 @@ export default function Moments() {
                   src={f.src}
                   alt={f.alt}
                   fill
+                  quality={88}
                   sizes="(max-width: 767px) 100vw, (max-width: 1279px) 55vw, 46vw"
                   className="object-cover"
                 />
@@ -135,6 +136,7 @@ export default function Moments() {
               src={PANORAMA.src}
               alt={PANORAMA.alt}
               fill
+              quality={88}
               sizes="(max-width: 767px) 100vw, 92vw"
               className="object-cover"
             />

@@ -70,12 +70,13 @@ export default function Finale({ user, onNotebook, onRegister }: Props) {
           className="ft-banner relative mt-12 w-full max-w-[880px] overflow-hidden rounded-[24px] border border-white/10"
           aria-hidden="true"
         >
-          <div className="relative aspect-[3/2] w-full overflow-hidden">
+          <div className="relative aspect-[16/9] w-full overflow-hidden">
             <div ref={bannerRef} className="absolute -inset-y-[10%] inset-x-0">
               <Image
-                src="/images/field.jpg"
+                src="/photos/flower-hill.jpg"
                 alt=""
                 fill
+                quality={85}
                 sizes="(max-width: 1023px) 100vw, 880px"
                 className="object-cover"
               />

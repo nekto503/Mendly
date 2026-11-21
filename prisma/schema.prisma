@@ -21,14 +21,20 @@ model User {
   attachments  Attachment[]
 }
 
-// Папка блокнота (один уровень, без вложенности)
+// Папка блокнота: обычная вложенность — папка может лежать внутри папки,
+// заметка может лежать в любой папке на любом уровне
 model Folder {
   id        String   @id @default(cuid())
   name      String
+  parentId  String?
+  parent    Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[] @relation("FolderTree")
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   notes     Note[]
   createdAt DateTime @default(now())
+
+  @@index([userId, parentId])
 }
 
 // Заметка: markdown-текст, флажки избранного и корзины

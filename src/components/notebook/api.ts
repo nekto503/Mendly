@@ -43,10 +43,14 @@ export async function fetchNotes(): Promise<Note[]> {
   return data.notes;
 }
 
-export async function createNoteRequest(title: string, folderId: string | null): Promise<Note> {
+export async function createNoteRequest(
+  title: string,
+  folderId: string | null,
+  extra?: { content?: string; starred?: boolean }
+): Promise<Note> {
   const data = await request<{ note: Note }>("/api/notes", {
     method: "POST",
-    body: JSON.stringify({ title, folderId }),
+    body: JSON.stringify({ title, folderId, ...(extra ?? {}) }),
   });
   return data.note;
 }
@@ -70,10 +74,10 @@ export async function fetchFolders(): Promise<Folder[]> {
   return data.folders;
 }
 
-export async function createFolderRequest(name: string): Promise<Folder> {
+export async function createFolderRequest(name: string, parentId: string | null = null): Promise<Folder> {
   const data = await request<{ folder: Folder }>("/api/folders", {
     method: "POST",
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, parentId }),
   });
   return data.folder;
 }

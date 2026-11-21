@@ -258,6 +258,8 @@ export default function AppShell() {
   }, [ready]);
 
   const isNotebook = effectiveView === "notebook";
+  // Экраны входа и регистрации — отдельные полноэкранные окна: без шапки и подвала
+  const isAuth = effectiveView === "auth";
 
   // После успешного входа вид пересчитается сам: если хэш «#/notebook» — сразу блокнот.
   // Если пользователь входил со страницы входа/регистрации — провожаем его в блокнот
@@ -279,7 +281,7 @@ export default function AppShell() {
   return (
     <div className="relative flex min-h-screen flex-col">
       <div className="noise" aria-hidden="true" />
-      {!isNotebook && (
+      {!isNotebook && !isAuth && (
         <SiteHeader
           view={effectiveView}
           onNav={navigate}
@@ -289,7 +291,8 @@ export default function AppShell() {
         />
       )}
       <Preloader onDone={() => setReady(true)} />
-      <InkCursor />
+      {/* В дневнике курсор обычный: перо живёт только на сайте */}
+      {!isNotebook && <InkCursor />}
       {/* Блочный контейнер; пины ScrollTrigger не должны жить во flex-обёртке.
           Маркетинговые вью не размонтируются — GSAP мутирует их DOM, вкладки переключаются видимостью */}
       <main className="flex-1">
@@ -327,7 +330,7 @@ export default function AppShell() {
         )}
         {effectiveView === "notebook" && user && <NotebookApp user={user} onLogout={logout} />}
       </main>
-      {!isNotebook && <SiteFooter onNav={navigate} onOpenAuth={openAuth} user={user} />}
+      {!isNotebook && !isAuth && <SiteFooter onNav={navigate} onOpenAuth={openAuth} user={user} />}
     </div>
   );
 }

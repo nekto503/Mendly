@@ -29,6 +29,7 @@ export type Note = {
 export type Folder = {
   id: string;
   name: string;
+  parentId: string | null;
   createdAt: string;
   _count?: { notes: number };
 };
@@ -43,17 +44,19 @@ export type Attachment = {
   createdAt: string;
 };
 
-// Вкладки сверху — как в браузере: заметки, вложения и граф связей
-export type TabKind = "note" | "attachment" | "graph";
+// Вкладки сверху — как в браузере: заметки и вложения.
+// Граф связей живёт отдельным разделом (кнопка «Граф»), вкладкой не является
+export type TabKind = "note" | "attachment";
 
 export type OpenTab = {
   key: string; // `${kind}:${id}`
   kind: TabKind;
-  id: string | null; // null — для графа
+  id: string;
   title: string;
 };
 
-export type EditorMode = "edit" | "split" | "read";
+// Режимы заметки: правка и чтение — два отдельных режима
+export type EditorMode = "edit" | "read";
 
 export type NewAttachmentInput = {
   name: string;

@@ -176,9 +176,10 @@ export default function Tape() {
           {/* Финальный кадр ленты: цветное стекло — разные мысли, один блокнот */}
           <article className="tape-panel tape-panel-media relative shrink-0 overflow-hidden">
             <Image
-              src="/images/glass.jpg"
-              alt="Цветные стеклянные формы — разные мысли в одном блокноте"
+              src="/photos/paper-waves.jpg"
+              alt="Красные бумажные волны — слои мыслей в одном блокноте"
               fill
+              quality={88}
               sizes="(max-width: 767px) 100vw, 44vw"
               className="object-cover"
             />

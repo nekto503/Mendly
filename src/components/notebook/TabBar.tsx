@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCheck, CloudAlert, CloudUpload, Command, LogOut, Menu, NotebookPen, Paperclip, Plus, Settings, Waypoints, X } from "lucide-react";
+import { ArrowLeft, CheckCheck, CloudAlert, CloudUpload, LogOut, NotebookPen, Paperclip, Settings, Waypoints, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,16 +15,15 @@ import { avatarColor } from "@/components/site/SiteHeader";
 import type { PublicUser } from "./types";
 import { cn } from "@/lib/utils";
 
-// Верхняя панель блокнота: открытые файлы — вкладками, как в браузере
+// Верхняя панель блокнота: слева — стрелка на сайт и переключение «Дневник / Граф»,
+// в центре — открытые файлы вкладками, справа — статус синхронизации и аккаунт
 export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser; onGoSite: () => void; onLogout: () => void }) {
   const tabs = useNotebook((s) => s.tabs);
   const activeKey = useNotebook((s) => s.activeKey);
   const setActive = useNotebook((s) => s.setActive);
   const closeTab = useNotebook((s) => s.closeTab);
-  const openGraph = useNotebook((s) => s.openGraph);
-  const createNote = useNotebook((s) => s.createNote);
-  const setPalette = useNotebook((s) => s.setPalette);
-  const setSidebar = useNotebook((s) => s.setSidebar);
+  const graphOpen = useNotebook((s) => s.graphOpen);
+  const setGraph = useNotebook((s) => s.setGraph);
   const saving = useNotebook((s) => s.saving);
   const lastSynced = useNotebook((s) => s.lastSynced);
   const setSettingsOpen = useSettings((s) => s.setOpen);
@@ -35,19 +34,38 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
 
   return (
     <div className="nb-tabbar">
-      {/* Лого + мобильный сайдбар */}
-      <div className="flex items-center gap-2 pl-3 pr-1">
+      {/* Слева: стрелка на основной сайт + разделы дневника */}
+      <div className="flex items-center gap-1.5 pl-2.5 pr-1">
         <button
           type="button"
-          className="nb-burger lg:hidden"
-          onClick={() => setSidebar(true)}
-          aria-label="Открыть список заметок"
+          className="nb-icon-btn"
+          onClick={onGoSite}
+          aria-label="Вернуться на основной сайт"
+          title="На основной сайт"
         >
-          <Menu className="h-4.5 w-4.5" />
+          <ArrowLeft className="h-4 w-4" />
         </button>
         <span className="nb-logo" aria-hidden="true">
           <NotebookPen className="h-4 w-4" />
         </span>
+        <button
+          type="button"
+          className={cn("nb-rail-btn", !graphOpen && "is-active")}
+          onClick={() => setGraph(false)}
+          aria-pressed={!graphOpen}
+        >
+          <NotebookPen className="h-3.5 w-3.5" />
+          <span>Дневник</span>
+        </button>
+        <button
+          type="button"
+          className={cn("nb-rail-btn", graphOpen && "is-active")}
+          onClick={() => setGraph(true)}
+          aria-pressed={graphOpen}
+        >
+          <Waypoints className="h-3.5 w-3.5" />
+          <span>Граф</span>
+        </button>
       </div>
 
       {/* Вкладки открытых файлов */}
@@ -56,8 +74,8 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
           <div
             key={t.key}
             role="tab"
-            aria-selected={t.key === activeKey}
-            className={cn("nb-tab", t.key === activeKey && "is-active")}
+            aria-selected={t.key === activeKey && !graphOpen}
+            className={cn("nb-tab", t.key === activeKey && !graphOpen && "is-active")}
             onClick={() => setActive(t.key)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") setActive(t.key);
@@ -66,10 +84,8 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
           >
             {t.kind === "note" ? (
               <NotebookPen className="h-3.5 w-3.5 shrink-0 opacity-70" />
-            ) : t.kind === "attachment" ? (
-              <Paperclip className="h-3.5 w-3.5 shrink-0 opacity-70" />
             ) : (
-              <Waypoints className="h-3.5 w-3.5 shrink-0 opacity-70" />
+              <Paperclip className="h-3.5 w-3.5 shrink-0 opacity-70" />
             )}
             <span className="nb-tab-title">{t.title}</span>
             <button
@@ -87,37 +103,8 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
         ))}
       </div>
 
-      {/* Действия и статус */}
+      {/* Справа: только статус синхронизации и аккаунт */}
       <div className="flex items-center gap-1.5 pl-2 pr-3">
-        <button
-          type="button"
-          className="nb-icon-btn"
-          onClick={() => createNote(null)}
-          aria-label="Новая заметка"
-          title="Новая заметка"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          className="nb-icon-btn"
-          onClick={() => setPalette(true)}
-          aria-label="Командная палитра"
-          title="Командная палитра — Ctrl+K"
-        >
-          <Command className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          className="nb-icon-btn"
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Настройки"
-          title="Настройки"
-        >
-          <Settings className="h-4 w-4" />
-        </button>
-
-        {/* Статус синхронизации */}
         <span
           className="nb-sync"
           aria-live="polite"
@@ -135,10 +122,10 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
           </span>
         </span>
 
-        {/* Аккаунт */}
+        {/* Аккаунт: круглый чип с ровной обводкой */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className="user-chip user-chip-dark ml-1" aria-label="Меню аккаунта">
+            <button type="button" className="nb-avatar-btn" aria-label="Меню аккаунта">
               <span
                 className="user-chip-avatar"
                 style={{ backgroundColor: avatarColor(user.email) }}
@@ -154,8 +141,11 @@ export default function TabBar({ user, onGoSite, onLogout }: { user: PublicUser;
               <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => openGraph()}>
-              Вкладка «Граф связей»
+            <DropdownMenuItem onClick={() => setGraph(false)}>
+              <NotebookPen className="h-4 w-4" /> Дневник
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
+              <Settings className="h-4 w-4" /> Настройки
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onGoSite}>Вернуться на сайт</DropdownMenuItem>
             <DropdownMenuSeparator />
