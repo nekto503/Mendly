@@ -249,58 +249,6 @@ html.lock-scroll {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* --- кастомный курсор «перо и чернила» (только точные указатели) ---
-   Слой всегда поверх карточек и модалок — 9997…9999 */
-.has-cursor,
-.has-cursor a,
-.has-cursor button,
-.has-cursor input,
-.has-cursor textarea,
-.has-cursor select,
-.has-cursor label,
-.has-cursor summary,
-.has-cursor [role="button"] {
-  cursor: none;
-}
-.ink-nib {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  pointer-events: none;
-  mix-blend-mode: difference;
-  will-change: transform;
-}
-.ink-caret {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9998;
-  width: 2px;
-  height: 24px;
-  margin: -12px 0 0 -1px;
-  background: #fff;
-  border-radius: 2px;
-  pointer-events: none;
-  mix-blend-mode: difference;
-  opacity: 0;
-  animation: caret-blink 1.05s steps(2) infinite;
-  will-change: transform;
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0.25;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ink-nib,
-  .ink-caret {
-    display: none;
-  }
-}
 
 /* --- прелоадер: счётчик 0→100 + шторка --- */
 .preloader {
@@ -1754,6 +1702,7 @@ html.lock-scroll {
 }
 .auth-card {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr;
   width: 100%;
@@ -3024,47 +2973,38 @@ html[data-nb-theme="light"] {
 }
 
 /* ============================================================
-   Страница входа/регистрации: отдельное полноэкранное окно —
-   на всю страницу, без прокрутки, без шапки и подвала
+   Окно входа/регистрации: открывается поверх сайта — сайт живёт
+   за полупрозрачной подложкой, окно центрировано и скроллится само
    ============================================================ */
-.auth-page {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100dvh;
-  padding: 16px;
+
+/* Подложка-кнопка: клик по фону закрывает окно */
+.auth-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Пока окно открыто — страница под ним не скроллится (в том числе на мобильных) */
+html.auth-modal-open,
+html.auth-modal-open body {
   overflow: hidden;
 }
-.auth-page-glow {
-  position: absolute;
-  left: 50%;
-  top: 30%;
-  width: 74vw;
-  height: 74vw;
-  margin-left: -37vw;
-  margin-top: -37vw;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(5, 147, 198, 0.12), transparent 62%);
-  filter: blur(80px);
-  pointer-events: none;
-}
-.auth-page .auth-card {
-  max-height: calc(100dvh - 32px);
-  box-shadow: 0 60px 140px -50px rgba(4, 21, 28, 0.45);
-}
-/* Компактная типографика окна: всё должно помещаться в один экран без прокрутки */
-.auth-page .auth-card > div {
-  padding: 18px 20px;
+
+/* Комфортные отступы формы: простор, без «сплющивания» строк */
+.auth-body {
+  padding: 22px 24px;
 }
 @media (min-width: 768px) {
-  .auth-page .auth-card > div {
-    padding: 24px 28px;
+  .auth-body {
+    padding: 30px 34px;
   }
 }
-.auth-page form {
-  margin-top: 14px;
-  gap: 11px;
+.auth-card .auth-body {
+  z-index: 1;
 }
 
 /* ============================================================

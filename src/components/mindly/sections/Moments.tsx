@@ -25,14 +25,6 @@ const FRAMES = [
   },
 ];
 
-// ПАНОРАМА во всю ширину, пропорция снимка 16:10 сохранена
-const PANORAMA = {
-  src: "/photos/neon.jpg",
-  alt: "Разноцветные неоновые стеклянные формы — сочные цвета сайта MINDLY",
-  caption: "каждой мысли — свой цвет",
-  ratio: "aspect-[16/10]",
-};
-
 // МОМЕНТЫ — фотоколлаж на главной: кадры в естественных пропорциях,
 // мягкий параллакс на скролле. Никаких рамок-«шкатулок»: воздух, сетка, подписи.
 export default function Moments() {
@@ -126,29 +118,6 @@ export default function Moments() {
             </figure>
           ))}
         </div>
-
-        {/* Панорама во всю ширину контейнера */}
-        <figure className="moment-card mt-14 md:mt-20" data-speed="1.4">
-          <div
-            className={`relative w-full overflow-hidden rounded-[24px] border border-[color:rgba(var(--ink-rgb),0.1)] shadow-[0_40px_90px_-44px_rgba(4,21,28,0.42)] ${PANORAMA.ratio}`}
-          >
-            <Image
-              src={PANORAMA.src}
-              alt={PANORAMA.alt}
-              fill
-              quality={88}
-              sizes="(max-width: 767px) 100vw, 92vw"
-              className="object-cover"
-            />
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-[rgba(4,21,28,0.35)] via-transparent to-transparent"
-              aria-hidden="true"
-            />
-            <figcaption className="absolute bottom-6 left-7 z-10 font-mono text-[11px] uppercase tracking-[0.26em] text-white/90">
-              {PANORAMA.caption}
-            </figcaption>
-          </div>
-        </figure>
       </div>
     </section>
   );

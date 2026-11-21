@@ -125,11 +125,13 @@ export default function NotebookApp({ user, onLogout }: Props) {
     window.location.hash = "#/";
   };
 
-  // Выход: чистим сессию в шелле и уводим на страницу входа
+  // Выход: чистим сессию в шелле и открываем окно входа поверх сайта
   // (после повторного входа пользователь вернётся в блокнот)
   const handleLogout = async () => {
     await onLogout();
-    window.location.hash = "#/auth";
+    if (window.location.hash.startsWith("#/notebook")) {
+      window.location.hash = "#/auth/login";
+    }
   };
 
   return (

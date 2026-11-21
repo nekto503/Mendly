@@ -31,8 +31,8 @@ export default function CookieConsent() {
         <Cookie className="h-4 w-4" />
       </span>
       <p>
-        MINDLY может сохранить в куки твою почту, имя и пароль — тогда форма входа заполнится сама.
-        Заметки живут не в куках, а в базе: без разрешения всё тоже работает.
+        Сайт использует cookie-файлы, чтобы сделать ваше пребывание на нем максимально удобным.
+        Оставаясь на сайте, вы даёте своё согласие на использование cookie-файлов
       </p>
       <div className="cookie-actions">
         <button type="button" className="btn btn-flame" onClick={() => decide("granted")}>
